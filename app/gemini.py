@@ -97,8 +97,13 @@ def _enviar_com_novas_tentativas(pedido, chave: str) -> bytes:
                     f"o Gemini recusou o pedido (código {erro.code}){detalhe}"
                 ) from None
             problema = f"o Gemini não atendeu agora (código {erro.code}){detalhe}"
+        except TimeoutError:
+            # Sem nova tentativa: três esperas seguidas passariam de cinco minutos.
+            raise ErroGemini(
+                f"o Gemini não respondeu em {TEMPO_LIMITE_SEG} segundos"
+            ) from None
         except (OSError, http.client.HTTPException) as erro:
-            # URLError e tempo esgotado também são OSError.
+            # URLError também é OSError.
             problema = f"falha de rede ao falar com o Gemini ({type(erro).__name__})"
         if espera is None:
             raise ErroGemini(problema)

@@ -132,7 +132,7 @@ def test_nota_e_limitada_ao_criterio(api, pendente, pastas, nota, final):
     "falhas",
     [
         [urllib.error.URLError("sem rede")] * 3,
-        [TimeoutError()] * 3,
+        [TimeoutError()],  # não repete, para não deixar a pessoa esperando
         [erro_http(503) for _ in range(3)],
         [erro_http(429) for _ in range(3)],
         [erro_http(400)],
@@ -163,7 +163,7 @@ def test_falha_nao_perde_a_prova_e_pode_ser_refeita(api, pendente, pastas, falha
 
 
 def test_falha_passageira_e_repetida(api, pendente, pastas):
-    api.fila = [erro_http(503), TimeoutError(), resposta_da_api(avaliacao())]
+    api.fila = [erro_http(503), urllib.error.URLError("rede"), resposta_da_api(avaliacao())]
     assert comando_corrigir(pastas) == 0
 
 
