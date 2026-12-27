@@ -4,7 +4,7 @@ import pytest
 
 from app.correcao import acertou, calcular_aprovacao, contar_palavras, montar_resultado
 from app.prova import Prova
-from tests.conftest import INICIO, montar_simulado, questao_multipla, secao
+from tests.conftest import INICIO
 
 
 def nota(pontos, maximo=25, pendentes=0, nao_avaliados=0):
@@ -113,20 +113,3 @@ def test_redacao_em_branco_vale_zero_e_nao_fica_pendente(simulado, pastas):
     assert resultado["correcao"] == "completa"
     assert resultado["nota"]["pontos"] == 0
     assert resultado["nota"]["pontos_pendentes"] == 0
-
-
-def test_fala_pulada_impede_aprovacao(pastas):
-    simulado = montar_simulado(
-        [
-            secao("leitura", [questao_multipla("q1")]),
-            secao("oral", [questao_multipla("e1")], habilidade="fala"),
-        ]
-    )
-    prova = Prova.abrir(simulado, pastas, INICIO)
-    prova.responder("q1", "B", INICIO)
-    prova.encerrar_secao(INICIO)
-    assert prova.terminada
-    resultado = montar_resultado(simulado, prova.dados)
-    assert resultado["aprovacao"]["situacao"] == "nao_declarada"
-    assert resultado["nota_parcial"] is True
-    assert resultado["secoes"]["oral"]["pontos_nao_avaliados"] == 5

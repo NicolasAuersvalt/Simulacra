@@ -6,7 +6,7 @@ from app.arquivos import gravar_json, ler_json
 from app.catalogo import carregar_simulados, nao_finalizados
 from app.prova import Prova, caminho_do_andamento
 from app.resultados import finalizar, limpar_andamentos_finalizados, proximo_caminho
-from tests.conftest import INICIO, montar_simulado, questao_multipla, secao
+from tests.conftest import INICIO
 
 
 def depois(**tempo):
@@ -59,18 +59,6 @@ def test_pedido_de_encerrar_atrasado_nao_encerra_a_secao_seguinte(simulado, past
     prova = Prova.abrir(simulado, pastas, INICIO)
     prova.encerrar_secao(depois(minutes=10, seconds=1))
     assert prova.secao_atual["id"] == "escrita"
-
-
-def test_secao_de_fala_e_pulada(pastas):
-    simulado = montar_simulado(
-        [
-            secao("oral", [questao_multipla("e1")], habilidade="fala"),
-            secao("leitura", [questao_multipla("q1")]),
-        ]
-    )
-    prova = Prova.abrir(simulado, pastas, INICIO)
-    assert prova.secao_atual["id"] == "leitura"
-    assert prova.dados["secoes"]["oral"]["estado"] == "pulada"
 
 
 def test_andamento_de_simulado_alterado_e_recusado_e_mantido(simulado, pastas):

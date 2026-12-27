@@ -111,9 +111,12 @@ def _enviar_com_novas_tentativas(pedido, chave: str) -> bytes:
 
 
 def pedir_json(
-    configuracao: Configuracao, instrucao: str, entrada: str, esquema: dict
+    configuracao: Configuracao, instrucao: str, entrada: str | list[dict], esquema: dict
 ) -> dict:
-    """Envia um pedido e devolve o objeto JSON que o modelo escreveu."""
+    """Envia um pedido e devolve o objeto JSON que o modelo escreveu.
+
+    `entrada` é um texto ou uma lista de partes (texto e áudio).
+    """
     corpo = {
         "model": configuracao.modelo,
         "system_instruction": instrucao,

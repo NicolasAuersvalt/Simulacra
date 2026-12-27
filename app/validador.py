@@ -12,6 +12,8 @@ from app.arquivos import ler_json
 IDIOMAS = ("English", "Spanish", "French")
 HABILIDADES = ("leitura", "gramatica", "escrita", "escuta", "fala")
 METODOS = ("soma", "grupos", "media")
+# Gravações maiores não cabem num pedido ao Gemini.
+DURACAO_MAXIMA_DA_FALA_SEG = 420
 VOZES = ("F1", "F2", "F3", "M1", "M2", "M3")
 FORMATO_DO_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)+-[0-9]+")
 
@@ -286,12 +288,19 @@ class Validador:
 
     def validar_fala_livre(self, questao: dict, onde: str) -> None:
         self.validar_falas(questao, "falas_examinador", onde)
-        self.exigir_numero(questao, "duracao_max_seg", onde, aceita_minimo=False)
+        self.validar_duracao_da_fala(questao, onde)
         self.validar_criterios(questao, onde)
 
     def validar_leitura_em_voz_alta(self, questao: dict, onde: str) -> None:
         self.exigir_texto(questao, "texto_esperado", onde)
-        self.exigir_numero(questao, "duracao_max_seg", onde, aceita_minimo=False)
+        self.validar_duracao_da_fala(questao, onde)
+
+    def validar_duracao_da_fala(self, questao: dict, onde: str) -> None:
+        if self.exigir_numero(questao, "duracao_max_seg", onde, aceita_minimo=False):
+            if questao["duracao_max_seg"] > DURACAO_MAXIMA_DA_FALA_SEG:
+                self.erro(
+                    onde, f"'duracao_max_seg' não pode passar de {DURACAO_MAXIMA_DA_FALA_SEG}"
+                )
 
     def validar_criterios(self, questao: dict, onde: str) -> None:
         soma = 0

@@ -1,10 +1,11 @@
-"""Ponto de entrada: python -m app [validar | corrigir]"""
+"""Ponto de entrada: python -m app [validar | corrigir | microfone]"""
 
 import argparse
 import sys
 
 from app.arquivos import Pastas
 from app.correcao_ia import comando_corrigir
+from app.gravacao import comando_microfone
 from app.validador import validar_arquivo
 
 
@@ -32,9 +33,9 @@ def main() -> int:
     leitor.add_argument(
         "comando",
         nargs="?",
-        choices=["validar", "corrigir"],
-        help="validar: confere os simulados; corrigir: refaz correções pendentes. "
-        "Sem comando, abre o programa.",
+        choices=["validar", "corrigir", "microfone"],
+        help="validar: confere os simulados; corrigir: refaz correções pendentes; "
+        "microfone: testa a gravação. Sem comando, abre o programa.",
     )
     comando = leitor.parse_args().comando
     if hasattr(sys.stdout, "reconfigure"):
@@ -45,6 +46,8 @@ def main() -> int:
         return comando_validar(pastas)
     if comando == "corrigir":
         return comando_corrigir(pastas)
+    if comando == "microfone":
+        return comando_microfone(pastas)
 
     from app.interface import Aplicativo
 

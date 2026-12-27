@@ -1,12 +1,8 @@
-"""Lista os simulados disponíveis e diz o que já dá para avaliar neles."""
+"""Lista os simulados disponíveis e percorre suas questões."""
 
 from app.arquivos import Pastas
 from app.resultados import ids_finalizados
 from app.validador import validar_arquivo
-
-# A fala chega na etapa 4. Até lá, é pulada.
-HABILIDADES_SEM_SUPORTE = ("fala",)
-TIPOS_SEM_SUPORTE = ("fala_livre", "leitura_em_voz_alta")
 
 
 def carregar_simulados(pastas: Pastas) -> tuple[list[dict], dict[str, list[str]]]:
@@ -26,20 +22,12 @@ def nao_finalizados(simulados: list[dict], pastas: Pastas) -> list[dict]:
     return [s for s in simulados if s["id"] not in finalizados]
 
 
-def questao_avaliavel(exercicio: dict, questao: dict) -> bool:
-    return (
-        exercicio["habilidade"] not in HABILIDADES_SEM_SUPORTE
-        and questao["tipo"] not in TIPOS_SEM_SUPORTE
-    )
-
-
-def questoes_avaliaveis(secao: dict) -> list[tuple[dict, dict]]:
-    """Pares (exercício, questão) que o programa já consegue aplicar."""
+def questoes_da_secao(secao: dict) -> list[tuple[dict, dict]]:
+    """Pares (exercício, questão), na ordem da prova."""
     return [
         (exercicio, questao)
         for exercicio in secao["exercicios"]
         for questao in exercicio["questoes"]
-        if questao_avaliavel(exercicio, questao)
     ]
 
 

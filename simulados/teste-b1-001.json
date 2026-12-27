@@ -220,6 +220,68 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fala",
+      "titulo": "Production orale",
+      "duracao_min": 3,
+      "preparo_min": 0.5,
+      "pontuacao_maxima": 10,
+      "exercicios": [
+        {
+          "id": "fala-1",
+          "titulo": "Exercice 1",
+          "habilidade": "fala",
+          "instrucoes": "Écoutez la question de l'examinatrice, puis répondez à voix haute.",
+          "textos": [],
+          "questoes": [
+            {
+              "id": "q8",
+              "tipo": "fala_livre",
+              "enunciado": "Parlez d'un endroit que vous aimez dans votre ville et expliquez pourquoi.",
+              "falas_examinador": [
+                {
+                  "personagem": "Examinatrice",
+                  "voz": "F1",
+                  "sotaque": "fr-FR",
+                  "texto": "Bonjour ! Parlez-moi d'un endroit que vous aimez bien dans votre ville. Pourquoi y allez-vous ?"
+                }
+              ],
+              "duracao_max_seg": 45,
+              "criterios": [
+                {
+                  "nome": "Tâche",
+                  "descricao": "Descreve um lugar e explica o motivo",
+                  "pontos": 3
+                },
+                {
+                  "nome": "Langue",
+                  "descricao": "Vocabulário e gramática",
+                  "pontos": 3
+                }
+              ],
+              "pontos": 6
+            }
+          ]
+        },
+        {
+          "id": "fala-2",
+          "titulo": "Exercice 2",
+          "habilidade": "fala",
+          "instrucoes": "Lisez la phrase à voix haute.",
+          "textos": [],
+          "questoes": [
+            {
+              "id": "q9",
+              "tipo": "leitura_em_voz_alta",
+              "enunciado": "Lisez ce texte à voix haute.",
+              "texto_esperado": "Chaque samedi, ma voisine prépare une grande soupe aux légumes et invite tout l'immeuble à dîner.",
+              "duracao_max_seg": 20,
+              "pontos": 4
+            }
+          ]
+        }
+      ]
     }
   ]
 }

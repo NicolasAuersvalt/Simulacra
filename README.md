@@ -43,6 +43,7 @@ O `.env` não vai para o Git. No plano gratuito do Gemini, o Google pode usar o 
 .\.venv\Scripts\python.exe -m app             # abre o programa
 .\.venv\Scripts\python.exe -m app validar     # confere os JSONs de simulados/
 .\.venv\Scripts\python.exe -m app corrigir    # refaz correções pendentes
+.\.venv\Scripts\python.exe -m app microfone   # grava 5 segundos e toca de volta
 ```
 
 ## Escuta
@@ -63,6 +64,14 @@ As vozes são do projeto [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3
 | es_ES sharvard | [Universidade de Edimburgo](https://datashare.ed.ac.uk/handle/10283/574) | CC BY 3.0 |
 | es_ES davefx | [OHF-Voice](https://github.com/OHF-Voice/voice-datasets) | CC0 |
 | es_AR daniela | [OpenSLR 61](https://www.openslr.org/61/) | CC BY-SA 4.0 |
+
+## Fala
+
+Cada resposta é gravada uma única vez. Na fala livre, o examinador fala primeiro e a gravação começa em seguida; ela para com F5, no limite da questão ou no fim da seção. Se a seção tiver preparo, a gravação só é liberada depois dele.
+
+As gravações ficam em `gravacoes/`, fora do Git, e são **enviadas ao Gemini** ao terminar a prova: uma vez para transcrever e, na fala livre, outra para avaliar, junto com a proposta e os critérios. O aviso sobre o plano gratuito, acima, vale também para a sua voz. O programa não apaga as gravações; apague-as quando não precisar mais delas.
+
+A leitura em voz alta é pontuada pela proporção de palavras do texto reconhecidas na transcrição. Hesitações a mais não descontam.
 
 ## Sobre a nota
 
@@ -258,7 +267,7 @@ Todas têm `id` (único no simulado), `tipo`, `enunciado` e `pontos`.
 
 Os critérios acima são ilustrativos. Use os da **grade oficial de avaliação** da prova e do nível.
 
-**Fala livre.** `falas_examinador` é o que o programa diz antes de gravar.
+**Fala livre.** `falas_examinador` é o que o programa diz antes de gravar. `duracao_max_seg` vai até 420; divida em mais questões se a prova real tiver uma parte maior.
 
 ```json
 {

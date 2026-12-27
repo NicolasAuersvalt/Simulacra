@@ -1,9 +1,11 @@
 """Correção das questões objetivas, notas, estatísticas e aprovação."""
 
+import difflib
+import re
 import unicodedata
 from datetime import datetime
 
-from app.catalogo import duracao_seg, questao_avaliavel
+from app.catalogo import duracao_seg
 
 TIPOS_OBJETIVOS = ("multipla_escolha", "verdadeiro_falso", "texto_curto")
 
@@ -31,6 +33,24 @@ def normalizar(texto: str) -> str:
     return " ".join(texto.casefold().split())
 
 
+def comparar_leitura(esperado: str, transcricao: str) -> tuple[int, int, list[str]]:
+    """Compara, palavra a palavra e em ordem, o que foi lido com o texto.
+
+    Devolve (palavras certas, palavras do texto, palavras do texto que faltaram).
+    Pontuação e maiúsculas são ignoradas; hesitações a mais não descontam.
+    """
+    texto = re.findall(r"[^\W_]+", normalizar(esperado))
+    lido = re.findall(r"[^\W_]+", normalizar(transcricao))
+    comparador = difflib.SequenceMatcher(None, texto, lido, autojunk=False)
+    achadas = {
+        bloco.a + deslocamento
+        for bloco in comparador.get_matching_blocks()
+        for deslocamento in range(bloco.size)
+    }
+    faltaram = [palavra for i, palavra in enumerate(texto) if i not in achadas]
+    return len(achadas), len(texto), faltaram
+
+
 def resposta_correta(questao: dict):
     if questao["tipo"] == "texto_curto":
         return questao["respostas_aceitas"]
@@ -47,7 +67,7 @@ def acertou(questao: dict, resposta) -> bool:
 
 
 def corrigir_questao(secao: dict, exercicio: dict, questao: dict, dados: dict) -> dict:
-    """Situação: corrigida, pendente (espera a IA) ou nao_avaliada."""
+    """Situação: corrigida ou pendente (espera a IA)."""
     resposta = dados["respostas"].get(questao["id"])
     item = {
         "id": questao["id"],
@@ -61,9 +81,7 @@ def corrigir_questao(secao: dict, exercicio: dict, questao: dict, dados: dict) -
         "pontuacao_maxima": questao["pontos"],
         "tempo_seg": dados["tempo_por_questao_seg"].get(questao["id"]),
     }
-    if not questao_avaliavel(exercicio, questao):
-        item.update(situacao="nao_avaliada", pontos=None)
-    elif questao["tipo"] in TIPOS_OBJETIVOS:
+    if questao["tipo"] in TIPOS_OBJETIVOS:
         certa = acertou(questao, resposta)
         item.update(
             resposta_correta=resposta_correta(questao),
@@ -71,12 +89,13 @@ def corrigir_questao(secao: dict, exercicio: dict, questao: dict, dados: dict) -
             pontos=questao["pontos"] if certa else 0,
         )
     else:
-        item.update(
-            palavras=contar_palavras(resposta or ""),
-            min_palavras=questao["min_palavras"],
-            avaliacao=None,
-        )
-        # Redação em branco vale zero e não precisa de correção por IA.
+        item["avaliacao"] = None
+        if questao["tipo"] == "redacao":
+            item.update(
+                palavras=contar_palavras(resposta or ""),
+                min_palavras=questao["min_palavras"],
+            )
+        # Resposta em branco vale zero e não precisa de correção por IA.
         if resposta is not None:
             item.update(situacao="pendente", pontos=None)
     return item

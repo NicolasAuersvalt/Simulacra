@@ -32,6 +32,10 @@ class Pastas:
         return self.raiz / "cache_audio"
 
     @property
+    def gravacoes(self) -> Path:
+        return self.raiz / "gravacoes"
+
+    @property
     def vozes(self) -> Path:
         return self.raiz / "vozes"
 

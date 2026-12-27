@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from app.arquivos import Pastas, ler_json
-from app.catalogo import questoes_avaliaveis
+from app.catalogo import questoes_da_secao
 
 PAUSA_ENTRE_FALAS_SEG = 0.5
 # O relógio da tela anda de 1 em 1 segundo. A folga evita cortar o fim do áudio.
@@ -44,21 +44,20 @@ def carregar_vozes(idioma: str, pastas: Pastas) -> dict:
         raise ErroDeAudio(f"não foi possível ler as vozes de {idioma} em {caminho}") from None
 
 
-def exercicios_com_audio(simulado: dict) -> list[dict]:
-    """Exercícios de escuta que serão aplicados, na ordem da prova."""
-    exercicios = {
-        exercicio["id"]: exercicio
-        for secao in simulado["sections"]
-        for exercicio, _ in questoes_avaliaveis(secao)
-        if exercicio.get("audio")
-    }
-    return list(exercicios.values())
+def falas_do_simulado(simulado: dict) -> dict[str, list[dict]]:
+    """Tudo o que precisa de voz: {id do exercício ou da questão: falas}."""
+    falas = {}
+    for secao in simulado["sections"]:
+        for exercicio, questao in questoes_da_secao(secao):
+            if exercicio.get("audio"):
+                falas[exercicio["id"]] = exercicio["audio"]["falas"]
+            if questao["tipo"] == "fala_livre":
+                falas[questao["id"]] = questao["falas_examinador"]
+    return falas
 
 
-def caminho_do_audio(exercicio: dict, vozes: dict, pastas: Pastas) -> Path:
-    conteudo = [
-        [vozes.get(fala["voz"]), fala["texto"]] for fala in exercicio["audio"]["falas"]
-    ]
+def caminho_do_audio(falas: list[dict], vozes: dict, pastas: Pastas) -> Path:
+    conteudo = [[vozes.get(fala["voz"]), fala["texto"]] for fala in falas]
     texto = json.dumps([PAUSA_ENTRE_FALAS_SEG, conteudo], sort_keys=True)
     return pastas.cache_audio / f"{hashlib.sha256(texto.encode()).hexdigest()[:24]}.wav"
 
@@ -91,21 +90,21 @@ class Sintetizador:
             )
 
 
-def gerar_audio(exercicio: dict, sintetizador: Sintetizador, destino: Path) -> None:
-    """Junta todas as falas do exercício num único arquivo WAV."""
+def gerar_audio(falas: list[dict], sintetizador: Sintetizador, destino: Path) -> None:
+    """Junta as falas num único arquivo WAV."""
     destino.parent.mkdir(parents=True, exist_ok=True)
     temporario = destino.with_suffix(".tmp")
     trecho = destino.with_suffix(".fala.tmp")
     try:
         formato, partes = None, []
-        for fala in exercicio["audio"]["falas"]:
+        for fala in falas:
             sintetizador.falar(fala["voz"], fala["texto"], trecho)
             with wave.open(str(trecho), "rb") as arquivo:
                 # (canais, bytes por amostra, amostras por segundo)
                 formato_da_fala = arquivo.getparams()[:3]
                 som = arquivo.readframes(arquivo.getnframes())
             if formato is not None and formato_da_fala != formato:
-                raise ErroDeAudio("as vozes do exercício têm formatos de som diferentes")
+                raise ErroDeAudio("as vozes do diálogo têm formatos de som diferentes")
             formato = formato_da_fala
             canais, largura, taxa = formato
             silencio = bytes(int(taxa * PAUSA_ENTRE_FALAS_SEG) * canais * largura)
@@ -127,25 +126,25 @@ def duracao_do_wav(caminho: Path) -> float:
 
 
 def preparar_audios(simulado: dict, pastas: Pastas, progresso=lambda feito, total: None):
-    """Gera os áudios que faltam. Devolve {id do exercício: Audio}."""
-    exercicios = exercicios_com_audio(simulado)
-    if not exercicios:
+    """Gera os áudios que faltam. Devolve {id do exercício ou da questão: Audio}."""
+    itens = falas_do_simulado(simulado)
+    if not itens:
         return {}
     vozes = carregar_vozes(simulado["language"], pastas)
     sintetizador = Sintetizador(vozes, pastas)
     audios = {}
-    for numero, exercicio in enumerate(exercicios, start=1):
-        progresso(numero, len(exercicios))
-        caminho = caminho_do_audio(exercicio, vozes, pastas)
+    for numero, (identificador, falas) in enumerate(itens.items(), start=1):
+        progresso(numero, len(itens))
+        caminho = caminho_do_audio(falas, vozes, pastas)
         try:
             if not caminho.exists():
-                gerar_audio(exercicio, sintetizador, caminho)
-            audios[exercicio["id"]] = Audio(caminho, duracao_do_wav(caminho))
+                gerar_audio(falas, sintetizador, caminho)
+            audios[identificador] = Audio(caminho, duracao_do_wav(caminho))
         except ErroDeAudio:
             raise
         except Exception as erro:  # o Piper pode falhar de muitas formas
             raise ErroDeAudio(
-                f"falha ao gerar o áudio de {exercicio['id']}: {type(erro).__name__}: {erro}"
+                f"falha ao gerar o áudio de {identificador}: {type(erro).__name__}: {erro}"
             ) from erro
     return audios
 

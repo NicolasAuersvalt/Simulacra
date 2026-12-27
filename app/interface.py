@@ -3,6 +3,7 @@
 import math
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
 
 from textual import on
@@ -33,7 +34,7 @@ from app.audio import (
     ErroDeAudio,
     Fase,
     Tocador,
-    exercicios_com_audio,
+    falas_do_simulado,
     fase_do_audio,
     preparar_audios,
     tempo_total,
@@ -42,11 +43,12 @@ from app.catalogo import (
     carregar_simulados,
     duracao_seg,
     nao_finalizados,
-    questoes_avaliaveis,
+    questoes_da_secao,
 )
 from app.correcao import contar_palavras
 from app.correcao_ia import corrigir_resultado
 from app.gemini import ErroGemini, carregar_configuracao
+from app.gravacao import Gravador
 from app.prova import Prova, agora_utc, caminho_do_andamento
 from app.resultados import finalizar, limpar_andamentos_finalizados, listar_resultados
 
@@ -59,6 +61,9 @@ NOMES_DOS_TIPOS = {
     "fala_livre": "Fala livre",
     "leitura_em_voz_alta": "Leitura em voz alta",
 }
+
+
+TIPOS_DE_FALA = ("fala_livre", "leitura_em_voz_alta")
 
 
 def formatar_tempo(segundos: float | None) -> str:
@@ -215,33 +220,26 @@ class TelaInstrucoes(Screen):
         simulado = self.simulado
         em_andamento = caminho_do_andamento(simulado["id"], self.app.pastas).exists()
         linhas = [f"{simulado['exam']} {simulado['level']}", simulado["descricao"], ""]
-        puladas = 0
         for secao in simulado["sections"]:
-            total = sum(len(e["questoes"]) for e in secao["exercicios"])
-            fora = total - len(questoes_avaliaveis(secao))
-            puladas += fora
-            linha = f"- {secao['titulo']}: {formatar_tempo(duracao_seg(secao))}"
-            if fora == total:
-                linha += " (será pulada: a parte de fala ainda não está pronta)"
-            elif fora:
-                linha += f" ({fora} questão(ões) de fala ficarão de fora)"
-            linhas.append(linha)
+            linhas.append(f"- {secao['titulo']}: {formatar_tempo(duracao_seg(secao))}")
         linhas += [
             "",
             "Não há pausa: se você fechar o programa, o relógio continua correndo.",
             "Seção encerrada não reabre.",
         ]
-        if exercicios_com_audio(simulado):
+        questoes = [par for s in simulado["sections"] for par in questoes_da_secao(s)]
+        if any(exercicio.get("audio") for exercicio, _ in questoes):
             linhas += [
                 "",
                 "Esta prova tem escuta. Ligue o som antes de começar. O áudio toca sozinho "
                 "quando o exercício aparece, só o número de vezes previsto.",
             ]
-        if puladas:
-            linhas.append(
-                "Ao terminar, este simulado contará como finalizado, mesmo sem as "
-                "partes puladas."
-            )
+        if any(questao["tipo"] in TIPOS_DE_FALA for _, questao in questoes):
+            linhas += [
+                "",
+                "Esta prova tem fala. Cada resposta é gravada uma única vez e enviada ao "
+                "Gemini para ser corrigida. Para testar antes, rode: python -m app microfone",
+            ]
         if simulado["avisos"]:
             linhas += ["", "Avisos sobre o formato:"]
             linhas += [f"- {aviso}" for aviso in simulado["avisos"]]
@@ -249,13 +247,11 @@ class TelaInstrucoes(Screen):
         yield Header()
         with VerticalScroll(classes="conteudo"):
             yield texto_puro("\n".join(linhas))
-        possivel = any(questoes_avaliaveis(s) for s in simulado["sections"])
         with Horizontal(classes="botoes"):
             yield Button(
                 "Continuar prova" if em_andamento else "Começar prova",
                 id="comecar",
                 variant="success",
-                disabled=not possivel,
             )
             yield Button("Voltar", id="voltar")
         yield texto_puro("", id="situacao-audio")
@@ -269,7 +265,7 @@ class TelaInstrucoes(Screen):
     def comecar(self) -> None:
         if self.preparando:
             return
-        if not exercicios_com_audio(self.simulado):
+        if not falas_do_simulado(self.simulado):
             self.abrir_prova({})
             return
         # Os áudios ficam prontos antes de o relógio começar.
@@ -360,6 +356,7 @@ class TelaProva(Screen):
     """Mostra uma questão por vez, com o texto do exercício ao lado."""
 
     BINDINGS = [
+        Binding("f5", "gravar", "Gravar/parar", priority=True),
         Binding("f7", "mudar(-1)", "Anterior", priority=True),
         Binding("f8", "mudar(1)", "Próxima", priority=True),
         Binding("f9", "encerrar", "Encerrar seção", priority=True),
@@ -371,6 +368,8 @@ class TelaProva(Screen):
         self.prova = prova
         self.audios = audios or {}
         self.audicao_tocando = None  # (id do exercício, número da audição)
+        self.etapa_da_fala = None  # None, "examinador" ou "gravando"
+        self.inicio_da_gravacao = 0.0
         self.indice = 0
         self.exercicio_na_tela = None
         self.ultimo_tique = time.monotonic()
@@ -450,8 +449,119 @@ class TelaProva(Screen):
             if questao["tipo"] == "redacao":
                 await painel.mount(Static("", id="contador"))
                 self.mostrar_contador()
+            elif questao["tipo"] in TIPOS_DE_FALA:
+                if questao["tipo"] == "leitura_em_voz_alta":
+                    await painel.mount(
+                        texto_puro(questao["texto_esperado"], classes="leitura"), before=campo
+                    )
+                await painel.mount(texto_puro("", id="situacao-fala"))
+                self.mostrar_fala()
         campo.focus()
+        self.refresh_bindings()
         self.atualizar_audio()
+
+    # --- fala --------------------------------------------------------------
+
+    def check_action(self, action: str, parameters) -> bool:
+        """F5 só aparece nas questões de fala."""
+        if action != "gravar":
+            return True
+        return bool(self.questoes) and self.questao["tipo"] in TIPOS_DE_FALA
+
+    def mostrar_fala(self) -> None:
+        """Atualiza o botão e a situação da gravação."""
+        questao = self.questao
+        botao = self.query_one("#gravar", Button)
+        resposta = self.prova.resposta(questao["id"])
+        preparo = self.prova.segundos_de_preparo(agora_utc())
+        maximo = questao["duracao_max_seg"]
+        rotulo = "Gravar resposta (F5)"
+        if self.etapa_da_fala == "gravando":
+            gravados = time.monotonic() - self.inicio_da_gravacao
+            rotulo = "Parar gravação (F5)"
+            situacao = f"GRAVANDO  {formatar_tempo(gravados)} de {formatar_tempo(maximo)}"
+        elif self.etapa_da_fala == "examinador":
+            situacao = "O examinador está falando. A gravação começa em seguida."
+        elif resposta is not None:
+            situacao = f"Resposta gravada ({formatar_tempo(resposta['duracao_seg'])})."
+        elif preparo > 0:
+            situacao = f"Preparo: a gravação será liberada em {formatar_tempo(preparo)}"
+        else:
+            situacao = f"Até {formatar_tempo(maximo)} de fala. Só há uma tentativa."
+        botao.label = rotulo
+        botao.disabled = self.etapa_da_fala != "gravando" and (
+            self.etapa_da_fala == "examinador" or resposta is not None or preparo > 0
+        )
+        self.query_one("#situacao-fala", Static).update(situacao)
+
+    @on(Button.Pressed, "#gravar")
+    def apertar_gravar(self) -> None:
+        self.action_gravar()
+
+    def action_gravar(self) -> None:
+        if self.concluida or not self.is_current or self.questao["tipo"] not in TIPOS_DE_FALA:
+            return
+        if self.etapa_da_fala == "gravando":
+            self.terminar_fala()
+            return
+        if (
+            self.etapa_da_fala
+            or self.prova.resposta(self.questao["id"]) is not None
+            or self.prova.segundos_de_preparo(agora_utc()) > 0
+        ):
+            return
+        audio = self.audios.get(self.questao["id"])
+        if audio is None:  # a leitura em voz alta não tem examinador
+            self.comecar_gravacao()
+            return
+        self.etapa_da_fala = "examinador"
+        try:
+            self.app.tocador.tocar(audio.caminho)
+        except ErroDeAudio as erro:
+            self.notify(str(erro), severity="error", timeout=15, markup=False)
+        self.espera_do_examinador = self.set_timer(audio.duracao_seg, self.comecar_gravacao)
+        self.mostrar_fala()
+
+    def comecar_gravacao(self) -> None:
+        if self.concluida:
+            return
+        try:
+            self.app.gravador.iniciar()
+            self.etapa_da_fala = "gravando"
+            self.inicio_da_gravacao = time.monotonic()
+        except ErroDeAudio as erro:
+            self.etapa_da_fala = None
+            self.notify(str(erro), severity="error", timeout=15, markup=False)
+        self.mostrar_fala()
+
+    def terminar_fala(self) -> None:
+        """Para o que estiver em curso. O que já foi gravado vira a resposta."""
+        etapa, self.etapa_da_fala = self.etapa_da_fala, None
+        if etapa == "examinador":
+            self.espera_do_examinador.stop()
+            self.app.tocador.parar()
+        elif etapa == "gravando":
+            questao_id = self.questao["id"]
+            momento = datetime.now().strftime("%Y%m%d-%H%M%S")
+            nome = f"{self.prova.simulado['id']}-{questao_id}-{momento}.wav"
+            try:
+                duracao = self.app.gravador.parar(self.app.pastas.gravacoes / nome)
+                self.prova.registrar_gravacao(questao_id, nome, duracao)
+            except (ErroDeAudio, OSError) as erro:
+                self.notify(str(erro), severity="error", timeout=15, markup=False)
+        if etapa and self.query("#situacao-fala"):
+            self.mostrar_fala()
+
+    def acompanhar_fala(self) -> None:
+        """Chamada a cada segundo: respeita o limite da fala e o fim da seção."""
+        if self.etapa_da_fala:
+            acabando = self.prova.segundos_restantes(agora_utc()) <= 1
+            gravados = time.monotonic() - self.inicio_da_gravacao
+            limite = self.questao["duracao_max_seg"]
+            if acabando or (self.etapa_da_fala == "gravando" and gravados >= limite):
+                self.terminar_fala()
+        if self.query("#situacao-fala"):
+            self.mostrar_fala()
 
     # --- escuta ----------------------------------------------------------
 
@@ -499,6 +609,8 @@ class TelaProva(Screen):
         nome = questao["id"]
         if questao["tipo"] == "redacao":
             return TextArea(resposta or "", name=nome, soft_wrap=True)
+        if questao["tipo"] in TIPOS_DE_FALA:
+            return Button("Gravar resposta (F5)", id="gravar", name=nome, variant="error")
         if questao["tipo"] == "texto_curto":
             return Input(resposta or "", name=nome, placeholder="Digite a resposta")
         if questao["tipo"] == "verdadeiro_falso":
@@ -567,6 +679,7 @@ class TelaProva(Screen):
         if self.concluida:
             return
         self.contar_tempo_da_questao()
+        self.acompanhar_fala()  # antes de atualizar, que pode encerrar a seção
         try:
             mudou = self.prova.atualizar(agora_utc())
         except OSError as erro:
@@ -615,6 +728,9 @@ class TelaProva(Screen):
         novo = self.indice + passo
         if self.concluida or not 0 <= novo < len(self.questoes):
             return
+        if self.etapa_da_fala:
+            self.notify("Termine a gravação antes de mudar de questão.")
+            return
         # Sair do exercício no meio do áudio faria perder a escuta ou misturar dois.
         if self.questoes[novo][0]["id"] != self.questoes[self.indice][0]["id"]:
             fase = self.fase_atual()
@@ -648,6 +764,7 @@ class TelaProva(Screen):
 
         async def responder(confirmou: bool | None) -> None:
             if confirmou and not self.concluida:
+                self.terminar_fala()
                 self.contar_tempo_da_questao()
                 self.prova.encerrar_secao(agora_utc())
                 await self.trocar_de_secao("Seção encerrada. A próxima já começou.")
@@ -670,6 +787,7 @@ class TelaProva(Screen):
 
     def guardar_antes_de_sair(self) -> None:
         if not self.concluida:
+            self.terminar_fala()
             self.app.tocador.parar()
             self.contar_tempo_da_questao()
             self.salvar()
@@ -679,7 +797,7 @@ class TelaProva(Screen):
 class TelaResultado(Screen):
     BINDINGS = [
         Binding("escape,enter", "app.pop_screen", "Voltar"),
-        Binding("c", "corrigir", "Corrigir redação"),
+        Binding("c", "corrigir", "Corrigir"),
     ]
 
     def __init__(self, caminho: Path, resultado: dict, corrigir_ja: bool = False):
@@ -698,11 +816,11 @@ class TelaResultado(Screen):
     def on_mount(self) -> None:
         self.query_one(VerticalScroll).focus()
         if self.caminho in self.app.correcoes_em_curso:
-            self.informar("Corrigindo a redação com o Gemini...")
+            self.informar("Corrigindo com o Gemini...")
         elif self.corrigir_ja:
             self.action_corrigir()
         elif self.pendente:
-            self.informar("Redação à espera de correção. Tecle C para corrigir.")
+            self.informar("Há respostas à espera de correção. Tecle C para corrigir.")
 
     @property
     def pendente(self) -> bool:
@@ -720,9 +838,9 @@ class TelaResultado(Screen):
         try:
             configuracao = carregar_configuracao(self.app.pastas)
         except ErroGemini as erro:
-            self.informar(f"Redação à espera de correção: {erro}")
+            self.informar(f"Há respostas à espera de correção: {erro}")
             return
-        self.informar("Corrigindo a redação com o Gemini. Pode levar um minuto...")
+        self.informar("Corrigindo com o Gemini. Pode levar alguns minutos...")
         self.app.correcoes_em_curso.add(self.caminho)
         # daemon=True: fechar o programa não espera a resposta da internet.
         # A correção continua pendente e pode ser refeita depois.
@@ -753,7 +871,7 @@ class TelaResultado(Screen):
         if problema:
             self.informar(f"A correção não terminou: {problema}. Tecle C para tentar de novo.")
         else:
-            self.informar("Redação corrigida. A nota é uma estimativa feita por IA.")
+            self.informar("Correção concluída. A nota é uma estimativa feita por IA.")
         self.refresh_bindings()
 
 
@@ -796,9 +914,6 @@ def descrever_resultado(resultado: dict) -> str:
 
     linhas += ["", "POR SEÇÃO"]
     for secao in resultado["secoes"].values():
-        if secao["estado"] == "pulada":
-            linhas.append(f"- {secao['titulo']}: não avaliada")
-            continue
         linhas.append(
             f"- {secao['titulo']}: {descrever_nota(secao)} "
             f"(tempo {formatar_tempo(secao['tempo_usado_seg'])} "
@@ -821,13 +936,17 @@ def descrever_resultado(resultado: dict) -> str:
     for questao in resultado["questoes"]:
         tempo = formatar_tempo(questao["tempo_seg"])
         inicio = f"- {questao['id']} ({NOMES_DOS_TIPOS[questao['tipo']]}, tempo {tempo}): "
-        if questao["situacao"] == "nao_avaliada":
-            linhas.append(inicio + "não avaliada")
-        elif questao["tipo"] == "redacao":
+        if questao["tipo"] == "redacao" or questao["tipo"] in TIPOS_DE_FALA:
             estado = "à espera de correção" if questao["situacao"] == "pendente" else (
                 f"{questao['pontos']:g} de {questao['pontuacao_maxima']:g}"
             )
-            linhas.append(inicio + f"{questao['palavras']} palavra(s), {estado}")
+            if questao["tipo"] == "redacao":
+                tamanho = f"{questao['palavras']} palavra(s)"
+            elif questao["resposta"] is None:
+                tamanho = "sem gravação"
+            else:
+                tamanho = f"gravação de {formatar_tempo(questao['resposta']['duracao_seg'])}"
+            linhas.append(inicio + f"{tamanho}, {estado}")
         elif questao["acertou"]:
             linhas.append(inicio + f"certa ({descrever_resposta(questao['resposta'])})")
         else:
@@ -844,11 +963,23 @@ def descrever_resultado(resultado: dict) -> str:
 
 def descrever_avaliacao(questao: dict) -> list[str]:
     avaliacao = questao["avaliacao"]
-    linhas = [
-        f"CORREÇÃO DA REDAÇÃO {questao['id']} (estimativa por IA, {avaliacao['modelo']})",
-        f"{questao['palavras']} palavra(s), mínimo {questao['min_palavras']}",
-        avaliacao["comentario"],
-    ]
+    nome = NOMES_DOS_TIPOS[questao["tipo"]].upper()
+    linhas = [f"{nome} {questao['id']} (estimativa por IA, {avaliacao['modelo']})"]
+    if questao["tipo"] == "redacao":
+        linhas.append(f"{questao['palavras']} palavra(s), mínimo {questao['min_palavras']}")
+    else:
+        linhas += ["O que foi entendido:", questao["transcricao"] or "(nada)", ""]
+    if questao["tipo"] == "leitura_em_voz_alta":
+        linhas.append(
+            f"Palavras certas: {avaliacao['palavras_certas']} de "
+            f"{avaliacao['palavras_do_texto']}"
+        )
+        if avaliacao["palavras_que_faltaram"]:
+            linhas.append(f"Faltaram: {', '.join(avaliacao['palavras_que_faltaram'])}")
+        return linhas
+    linhas.append(avaliacao["comentario"])
+    if avaliacao.get("pronuncia"):
+        linhas.append(f"Pronúncia (só indicativo): {avaliacao['pronuncia']}")
     for criterio in avaliacao["criterios"]:
         linhas += [
             "",
@@ -861,7 +992,8 @@ def descrever_avaliacao(questao: dict) -> list[str]:
                 f"  - {erro['trecho']} -> {erro['correcao']}: {erro['explicacao']}"
             )
         linhas.append(f"  Sugestão: {criterio['sugestao']}")
-    linhas += ["", "Texto corrigido:", avaliacao["texto_corrigido"]]
+    if avaliacao["texto_corrigido"]:
+        linhas += ["", "Texto corrigido:", avaliacao["texto_corrigido"]]
     return linhas
 
 
@@ -888,6 +1020,9 @@ class Aplicativo(App):
     .titulo { text-style: bold; margin-bottom: 1; }
     .instrucoes { text-style: italic; margin-bottom: 1; }
     .texto, .enunciado { margin-bottom: 1; }
+    #gravar { margin-bottom: 1; }
+    #situacao-fala { text-style: bold; }
+    .leitura { margin-bottom: 1; padding: 1 2; background: $panel; }
     RadioSet { width: 100%; }
     RadioSet > BotaoDeOpcao { width: 100%; height: auto; text-wrap: wrap; text-overflow: fold; }
     TextArea { height: 1fr; min-height: 8; }
@@ -896,10 +1031,16 @@ class Aplicativo(App):
     #caixa .botoes { margin-top: 1; }
     """
 
-    def __init__(self, pastas: Pastas | None = None, tocador: Tocador | None = None):
+    def __init__(
+        self,
+        pastas: Pastas | None = None,
+        tocador: Tocador | None = None,
+        gravador: Gravador | None = None,
+    ):
         super().__init__()
         self.pastas = pastas or Pastas()
         self.tocador = tocador or Tocador(self.pastas)
+        self.gravador = gravador or Gravador()
         self.correcoes_em_curso: set[Path] = set()
 
     def correcao_terminou(

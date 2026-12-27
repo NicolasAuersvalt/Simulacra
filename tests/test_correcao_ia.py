@@ -241,7 +241,7 @@ async def test_tela_mostra_falha_e_depois_a_correcao(api, pendente, pastas):
         await piloto.press("c")
         await esperar_fim(piloto)
         await piloto.pause()
-        assert "Redação corrigida" in str(situacao.render())
+        assert "Correção concluída" in str(situacao.render())
         texto = str(tela.query_one("#resultado", Static).render())
         assert "Nota: 12.5 de 20" in texto
         assert "Texto [corrigido]." in texto

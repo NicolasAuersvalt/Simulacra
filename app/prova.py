@@ -7,7 +7,7 @@ o que permite testar o relógio sem esperar.
 from datetime import datetime, timedelta, timezone
 
 from app.arquivos import Pastas, gravar_json, ler_json
-from app.catalogo import duracao_seg, questoes_avaliaveis
+from app.catalogo import duracao_seg, questoes_da_secao
 
 
 def agora_utc() -> datetime:
@@ -84,9 +84,6 @@ class Prova:
             situacao = self.dados["secoes"][secao["id"]]
             if situacao["estado"] != "nao_iniciada":
                 continue
-            if not questoes_avaliaveis(secao):
-                situacao["estado"] = "pulada"
-                continue
             termino = inicio + timedelta(seconds=duracao_seg(secao))
             situacao["estado"] = "em_curso"
             situacao["inicio"] = inicio.isoformat()
@@ -148,10 +145,30 @@ class Prova:
         inicio = datetime.fromisoformat(inicios[exercicio_id])
         return max(0, (agora - inicio).total_seconds())
 
+    # --- fala -----------------------------------------------------------------
+
+    def segundos_de_preparo(self, agora: datetime) -> float:
+        """Quanto falta do preparo. Antes disso, a fala não pode ser gravada."""
+        inicio = self.dados["secoes"][self.dados["secao_atual"]]["inicio"]
+        passados = (agora - datetime.fromisoformat(inicio)).total_seconds()
+        return max(0, self.secao_atual["preparo_min"] * 60 - passados)
+
+    def registrar_gravacao(self, questao_id: str, arquivo: str, duracao: float) -> None:
+        """Guarda a gravação como resposta.
+
+        Não confere o relógio: a gravação que é interrompida pelo fim do tempo
+        foi feita dentro dele e tem de valer.
+        """
+        self.dados["respostas"][questao_id] = {
+            "arquivo": arquivo,
+            "duracao_seg": round(duracao, 1),
+        }
+        self.salvar()
+
     # --- respostas -----------------------------------------------------------
 
     def questoes_da_secao(self) -> list[tuple[dict, dict]]:
-        return questoes_avaliaveis(self.secao_atual) if self.secao_atual else []
+        return questoes_da_secao(self.secao_atual) if self.secao_atual else []
 
     def resposta(self, questao_id: str):
         return self.dados["respostas"].get(questao_id)
