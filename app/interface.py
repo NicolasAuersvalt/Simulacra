@@ -1,7 +1,9 @@
 """Telas do programa, feitas com Textual."""
 
 import math
+import threading
 import time
+from pathlib import Path
 
 from textual import on
 from textual.app import App, ComposeResult
@@ -32,6 +34,8 @@ from app.catalogo import (
     questoes_avaliaveis,
 )
 from app.correcao import contar_palavras
+from app.correcao_ia import corrigir_resultado
+from app.gemini import ErroGemini, carregar_configuracao
 from app.prova import Prova, agora_utc, caminho_do_andamento
 from app.resultados import finalizar, limpar_andamentos_finalizados, listar_resultados
 
@@ -118,7 +122,7 @@ class TelaInicial(Screen):
         resultados = listar_resultados(pastas)
         for caminho, resultado in reversed(resultados):
             rotulo = f"{caminho.stem.removesuffix('-results')}  {resultado['simulado_id']}"
-            lista.add_option(OpcaoComValor(rotulo, resultado))
+            lista.add_option(OpcaoComValor(rotulo, (caminho, resultado)))
         if not resultados:
             lista.add_option(Option("Nenhuma prova finalizada.", disabled=True))
 
@@ -137,7 +141,7 @@ class TelaInicial(Screen):
 
     @on(OptionList.OptionSelected, "#lista-resultados")
     def escolher_resultado(self, evento: OptionList.OptionSelected) -> None:
-        self.app.push_screen(TelaResultado(evento.option.valor))
+        self.app.push_screen(TelaResultado(*evento.option.valor))
 
 
 class OpcaoComValor(Option):
@@ -472,7 +476,7 @@ class TelaProva(Screen):
     def concluir(self) -> None:
         self.concluida = True
         try:
-            _, resultado = finalizar(self.prova)
+            caminho, resultado = finalizar(self.prova)
         except OSError as erro:
             self.notify(
                 f"Não foi possível gravar o resultado: {erro}. As respostas continuam "
@@ -483,7 +487,8 @@ class TelaProva(Screen):
             )
             self.app.pop_screen()
             return
-        self.app.switch_screen(TelaResultado(resultado))
+        # O resultado já está gravado; só agora a API é chamada.
+        self.app.switch_screen(TelaResultado(caminho, resultado, corrigir_ja=True))
 
     async def action_mudar(self, passo: int) -> None:
         novo = self.indice + passo
@@ -544,20 +549,84 @@ class TelaProva(Screen):
 
 
 class TelaResultado(Screen):
-    BINDINGS = [Binding("escape,enter", "app.pop_screen", "Voltar")]
+    BINDINGS = [
+        Binding("escape,enter", "app.pop_screen", "Voltar"),
+        Binding("c", "corrigir", "Corrigir redação"),
+    ]
 
-    def __init__(self, resultado: dict):
+    def __init__(self, caminho: Path, resultado: dict, corrigir_ja: bool = False):
         super().__init__()
+        self.caminho = caminho
         self.resultado = resultado
+        self.corrigir_ja = corrigir_ja
 
     def compose(self) -> ComposeResult:
         yield Header()
+        yield texto_puro("", id="situacao-correcao")
         with VerticalScroll(classes="conteudo"):
             yield texto_puro(descrever_resultado(self.resultado), id="resultado")
         yield Footer()
 
     def on_mount(self) -> None:
         self.query_one(VerticalScroll).focus()
+        if self.caminho in self.app.correcoes_em_curso:
+            self.informar("Corrigindo a redação com o Gemini...")
+        elif self.corrigir_ja:
+            self.action_corrigir()
+        elif self.pendente:
+            self.informar("Redação à espera de correção. Tecle C para corrigir.")
+
+    @property
+    def pendente(self) -> bool:
+        return self.resultado["correcao"] == "pendente"
+
+    def check_action(self, action: str, parameters) -> bool:
+        return action != "corrigir" or self.pendente
+
+    def informar(self, mensagem: str) -> None:
+        self.query_one("#situacao-correcao", Static).update(mensagem)
+
+    def action_corrigir(self) -> None:
+        if not self.pendente or self.caminho in self.app.correcoes_em_curso:
+            return
+        try:
+            configuracao = carregar_configuracao(self.app.pastas)
+        except ErroGemini as erro:
+            self.informar(f"Redação à espera de correção: {erro}")
+            return
+        self.informar("Corrigindo a redação com o Gemini. Pode levar um minuto...")
+        self.app.correcoes_em_curso.add(self.caminho)
+        # daemon=True: fechar o programa não espera a resposta da internet.
+        # A correção continua pendente e pode ser refeita depois.
+        threading.Thread(
+            target=self.corrigir_em_segundo_plano, args=(configuracao,), daemon=True
+        ).start()
+
+    def corrigir_em_segundo_plano(self, configuracao) -> None:
+        resultado, mensagem = None, ""
+        try:
+            resultado, problemas = corrigir_resultado(
+                self.caminho, self.app.pastas, configuracao
+            )
+            mensagem = "; ".join(problemas)
+        except ErroGemini as erro:
+            mensagem = str(erro)
+        except Exception as erro:  # um defeito aqui não pode travar a tela
+            mensagem = f"erro inesperado ({type(erro).__name__})"
+        try:
+            self.app.call_from_thread(self.app.correcao_terminou, self.caminho, resultado, mensagem)
+        except RuntimeError:
+            pass  # o programa foi fechado durante a correção
+
+    def mostrar_correcao(self, resultado: dict | None, problema: str) -> None:
+        if resultado is not None:
+            self.resultado = resultado
+            self.query_one("#resultado", Static).update(descrever_resultado(resultado))
+        if problema:
+            self.informar(f"A correção não terminou: {problema}. Tecle C para tentar de novo.")
+        else:
+            self.informar("Redação corrigida. A nota é uma estimativa feita por IA.")
+        self.refresh_bindings()
 
 
 def descrever_nota(soma: dict) -> str:
@@ -638,7 +707,34 @@ def descrever_resultado(resultado: dict) -> str:
                 inicio + f"errada. Sua resposta: {descrever_resposta(questao['resposta'])}. "
                 f"Correta: {descrever_resposta(questao['resposta_correta'])}"
             )
+
+    for questao in resultado["questoes"]:
+        if questao.get("avaliacao"):
+            linhas += ["", *descrever_avaliacao(questao)]
     return "\n".join(linhas)
+
+
+def descrever_avaliacao(questao: dict) -> list[str]:
+    avaliacao = questao["avaliacao"]
+    linhas = [
+        f"CORREÇÃO DA REDAÇÃO {questao['id']} (estimativa por IA, {avaliacao['modelo']})",
+        f"{questao['palavras']} palavra(s), mínimo {questao['min_palavras']}",
+        avaliacao["comentario"],
+    ]
+    for criterio in avaliacao["criterios"]:
+        linhas += [
+            "",
+            f"{criterio['nome']}: {criterio['nota']:g} de {criterio['pontuacao_maxima']:g}",
+        ]
+        if criterio["trecho"]:
+            linhas.append(f"  Trecho: {criterio['trecho']}")
+        for erro in criterio["erros"]:
+            linhas.append(
+                f"  - {erro['trecho']} -> {erro['correcao']}: {erro['explicacao']}"
+            )
+        linhas.append(f"  Sugestão: {criterio['sugestao']}")
+    linhas += ["", "Texto corrigido:", avaliacao["texto_corrigido"]]
+    return linhas
 
 
 class Aplicativo(App):
@@ -651,6 +747,7 @@ class Aplicativo(App):
     .botoes { height: auto; align-horizontal: center; }
     .botoes Button { margin: 0 1; }
     #aviso-erros { padding: 0 2; color: $warning; height: auto; }
+    #situacao-correcao { padding: 1 2 0 2; color: $warning; height: auto; }
     #topo { height: 3; padding: 1 2; background: $panel; }
     #titulo-secao { width: 1fr; }
     #relogio { width: auto; text-style: bold; }
@@ -672,6 +769,16 @@ class Aplicativo(App):
     def __init__(self, pastas: Pastas | None = None):
         super().__init__()
         self.pastas = pastas or Pastas()
+        self.correcoes_em_curso: set[Path] = set()
+
+    def correcao_terminou(
+        self, caminho: Path, resultado: dict | None, problema: str
+    ) -> None:
+        """Atualiza a tela, se o resultado ainda estiver aberto."""
+        self.correcoes_em_curso.discard(caminho)
+        for tela in self.screen_stack:
+            if isinstance(tela, TelaResultado) and tela.caminho == caminho:
+                tela.mostrar_correcao(resultado, problema)
 
     def on_mount(self) -> None:
         limpar_andamentos_finalizados(self.pastas)

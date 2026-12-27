@@ -4,6 +4,7 @@ import argparse
 import sys
 
 from app.arquivos import Pastas
+from app.correcao_ia import comando_corrigir
 from app.validador import validar_arquivo
 
 
@@ -26,11 +27,6 @@ def comando_validar(pastas: Pastas) -> int:
     return 1 if com_erro else 0
 
 
-def comando_corrigir() -> int:
-    print("A correção de redação com o Gemini chega na etapa 2. Nada foi alterado.")
-    return 0
-
-
 def main() -> int:
     leitor = argparse.ArgumentParser(prog="python -m app", description="Simulados de idiomas")
     leitor.add_argument(
@@ -48,7 +44,7 @@ def main() -> int:
     if comando == "validar":
         return comando_validar(pastas)
     if comando == "corrigir":
-        return comando_corrigir()
+        return comando_corrigir(pastas)
 
     from app.interface import Aplicativo
 

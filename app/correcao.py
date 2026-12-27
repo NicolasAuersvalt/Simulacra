@@ -167,8 +167,30 @@ def montar_resultado(simulado: dict, dados: dict) -> dict:
             "encerramento": situacao["motivo"],
             "tempo_usado_seg": tempo_usado,
             "tempo_disponivel_seg": duracao_seg(secao),
-            **somar(da_secao),
         }
+
+    resultado = {
+        "simulado_id": simulado["id"],
+        "idioma": simulado["language"],
+        "nivel": simulado["level"],
+        "prova": simulado["exam"],
+        "inicio": dados["inicio"],
+        "fim": dados["fim"],
+        "secoes": secoes,
+        "questoes": questoes,
+    }
+    atualizar_totais(resultado, simulado["aprovacao"])
+    return resultado
+
+
+def atualizar_totais(resultado: dict, regra_de_aprovacao: dict) -> None:
+    """Refaz somas, estatísticas e aprovação a partir das questões.
+
+    Usada ao terminar a prova e de novo depois da correção por IA.
+    """
+    questoes, secoes = resultado["questoes"], resultado["secoes"]
+    for secao_id, secao in secoes.items():
+        secao.update(somar([q for q in questoes if q["secao"] == secao_id]))
 
     habilidades = {
         habilidade: somar([q for q in questoes if q["habilidade"] == habilidade])
@@ -188,19 +210,11 @@ def montar_resultado(simulado: dict, dados: dict) -> dict:
 
     pendente = any(q["situacao"] == "pendente" for q in questoes)
     nao_avaliada = any(q["situacao"] == "nao_avaliada" for q in questoes)
-    return {
-        "simulado_id": simulado["id"],
-        "idioma": simulado["language"],
-        "nivel": simulado["level"],
-        "prova": simulado["exam"],
-        "inicio": dados["inicio"],
-        "fim": dados["fim"],
-        "correcao": "pendente" if pendente else "completa",
-        "nota_parcial": pendente or nao_avaliada,
-        "nota": somar(questoes),
-        "aprovacao": calcular_aprovacao(simulado["aprovacao"], secoes, habilidades),
-        "secoes": secoes,
-        "habilidades": habilidades,
-        "tipos_de_questao": tipos,
-        "questoes": questoes,
-    }
+    resultado.update(
+        correcao="pendente" if pendente else "completa",
+        nota_parcial=pendente or nao_avaliada,
+        nota=somar(questoes),
+        aprovacao=calcular_aprovacao(regra_de_aprovacao, secoes, habilidades),
+        habilidades=habilidades,
+        tipos_de_questao=tipos,
+    )
