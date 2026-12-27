@@ -18,7 +18,7 @@
     {
       "id": "oral",
       "titulo": "Compréhension de l'oral",
-      "duracao_min": 2,
+      "duracao_min": 4,
       "preparo_min": 0,
       "pontuacao_maxima": 5,
       "exercicios": [
@@ -53,7 +53,55 @@
               },
               "resposta": "C",
               "justificativa": "Ela avisa que a aula desta noite foi cancelada e passa para quinta-feira.",
-              "pontos": 5
+              "pontos": 3
+            }
+          ]
+        },
+        {
+          "id": "oral-2",
+          "titulo": "Exercice 2",
+          "habilidade": "escuta",
+          "instrucoes": "Vous allez écouter un dialogue deux fois. Lisez d'abord la question.",
+          "audio": {
+            "audicoes": 2,
+            "leitura_previa_seg": 10,
+            "intervalo_seg": 10,
+            "falas": [
+              {
+                "personagem": "Hugo",
+                "voz": "M1",
+                "sotaque": "fr-FR",
+                "texto": "Alors, tu as repris le vélo pour aller au bureau ?"
+              },
+              {
+                "personagem": "Inès",
+                "voz": "F2",
+                "sotaque": "fr-FR",
+                "texto": "J'ai essayé pendant deux semaines, mais il y a trop de circulation sur le pont. Maintenant, je prends le tramway et je lis un peu."
+              },
+              {
+                "personagem": "Hugo",
+                "voz": "M1",
+                "sotaque": "fr-FR",
+                "texto": "Et tu ne regrettes pas ?"
+              },
+              {
+                "personagem": "Inès",
+                "voz": "F2",
+                "sotaque": "fr-FR",
+                "texto": "Pas du tout ! Je garde le vélo pour les balades du dimanche."
+              }
+            ]
+          },
+          "textos": [],
+          "questoes": [
+            {
+              "id": "q7",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Inès va encore au travail à vélo.",
+              "resposta": false,
+              "justificativa": "Ela desistiu por causa do trânsito e agora vai de bonde.",
+              "pontos": 2
             }
           ]
         }
@@ -126,7 +174,9 @@
               "id": "q5",
               "tipo": "texto_curto",
               "enunciado": "Complétez : Elle s'intéresse beaucoup ___ la photographie.",
-              "respostas_aceitas": ["à"],
+              "respostas_aceitas": [
+                "à"
+              ],
               "justificativa": "O verbo é 's'intéresser à'.",
               "pontos": 2
             }

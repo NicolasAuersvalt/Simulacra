@@ -27,6 +27,14 @@ class Pastas:
     def resultados(self) -> Path:
         return self.raiz / "resultados"
 
+    @property
+    def cache_audio(self) -> Path:
+        return self.raiz / "cache_audio"
+
+    @property
+    def vozes(self) -> Path:
+        return self.raiz / "vozes"
+
 
 def _recusar_chave_repetida(pares):
     """O Python aceita chaves repetidas e fica com a última; aqui isso é erro."""

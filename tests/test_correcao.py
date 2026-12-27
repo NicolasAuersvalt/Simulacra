@@ -115,11 +115,11 @@ def test_redacao_em_branco_vale_zero_e_nao_fica_pendente(simulado, pastas):
     assert resultado["nota"]["pontos_pendentes"] == 0
 
 
-def test_escuta_pulada_impede_aprovacao(pastas):
+def test_fala_pulada_impede_aprovacao(pastas):
     simulado = montar_simulado(
         [
             secao("leitura", [questao_multipla("q1")]),
-            secao("oral", [questao_multipla("e1")], habilidade="escuta"),
+            secao("oral", [questao_multipla("e1")], habilidade="fala"),
         ]
     )
     prova = Prova.abrir(simulado, pastas, INICIO)

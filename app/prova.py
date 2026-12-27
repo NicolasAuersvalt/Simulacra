@@ -55,6 +55,7 @@ class Prova:
                 },
                 "respostas": {},
                 "tempo_por_questao_seg": {},
+                "audios": {},
             }
             prova = cls(simulado, dados, pastas)
             prova._iniciar_proxima_secao(agora)
@@ -131,6 +132,21 @@ class Prova:
             return
         self._encerrar(agora, "encerrada_pela_candidata")
         self.salvar()
+
+    # --- escuta ---------------------------------------------------------------
+
+    def segundos_do_audio(self, exercicio_id: str, agora: datetime) -> float:
+        """Tempo desde que o exercício de escuta começou.
+
+        A primeira chamada marca o início e grava. Como vale o horário de início,
+        fechar e reabrir o programa não dá direito a ouvir de novo.
+        """
+        inicios = self.dados.setdefault("audios", {})
+        if exercicio_id not in inicios:
+            inicios[exercicio_id] = agora.isoformat()
+            self.salvar()
+        inicio = datetime.fromisoformat(inicios[exercicio_id])
+        return max(0, (agora - inicio).total_seconds())
 
     # --- respostas -----------------------------------------------------------
 

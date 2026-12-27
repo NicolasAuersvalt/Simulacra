@@ -6,10 +6,12 @@ import time
 from pathlib import Path
 
 from textual import on
+from textual._context import NoActiveAppError
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.content import Content
+from textual.css.query import NoMatches
 from textual.screen import ModalScreen, Screen
 from textual.widgets import (
     Button,
@@ -27,6 +29,15 @@ from textual.widgets import (
 from textual.widgets.option_list import Option
 
 from app.arquivos import Pastas
+from app.audio import (
+    ErroDeAudio,
+    Fase,
+    Tocador,
+    exercicios_com_audio,
+    fase_do_audio,
+    preparar_audios,
+    tempo_total,
+)
 from app.catalogo import (
     carregar_simulados,
     duracao_seg,
@@ -198,6 +209,7 @@ class TelaInstrucoes(Screen):
     def __init__(self, simulado: dict):
         super().__init__()
         self.simulado = simulado
+        self.preparando = False
 
     def compose(self) -> ComposeResult:
         simulado = self.simulado
@@ -210,15 +222,21 @@ class TelaInstrucoes(Screen):
             puladas += fora
             linha = f"- {secao['titulo']}: {formatar_tempo(duracao_seg(secao))}"
             if fora == total:
-                linha += " (será pulada: escuta e fala ainda não estão prontas)"
+                linha += " (será pulada: a parte de fala ainda não está pronta)"
             elif fora:
-                linha += f" ({fora} questão(ões) de escuta ou fala ficarão de fora)"
+                linha += f" ({fora} questão(ões) de fala ficarão de fora)"
             linhas.append(linha)
         linhas += [
             "",
             "Não há pausa: se você fechar o programa, o relógio continua correndo.",
             "Seção encerrada não reabre.",
         ]
+        if exercicios_com_audio(simulado):
+            linhas += [
+                "",
+                "Esta prova tem escuta. Ligue o som antes de começar. O áudio toca sozinho "
+                "quando o exercício aparece, só o número de vezes previsto.",
+            ]
         if puladas:
             linhas.append(
                 "Ao terminar, este simulado contará como finalizado, mesmo sem as "
@@ -240,6 +258,7 @@ class TelaInstrucoes(Screen):
                 disabled=not possivel,
             )
             yield Button("Voltar", id="voltar")
+        yield texto_puro("", id="situacao-audio")
         yield Footer()
 
     @on(Button.Pressed, "#voltar")
@@ -248,6 +267,62 @@ class TelaInstrucoes(Screen):
 
     @on(Button.Pressed, "#comecar")
     def comecar(self) -> None:
+        if self.preparando:
+            return
+        if not exercicios_com_audio(self.simulado):
+            self.abrir_prova({})
+            return
+        # Os áudios ficam prontos antes de o relógio começar.
+        self.preparando = True
+        self.query_one("#comecar", Button).disabled = True
+        self.informar("Preparando os áudios...")
+        threading.Thread(target=self.preparar_em_segundo_plano, daemon=True).start()
+
+    def informar(self, mensagem: str) -> None:
+        self.query_one("#situacao-audio", Static).update(mensagem)
+
+    def preparar_em_segundo_plano(self) -> None:
+        def progresso(numero: int, total: int) -> None:
+            self.app.call_from_thread(self.informar, f"Preparando áudio {numero} de {total}...")
+
+        try:
+            audios, problema = None, ""
+            try:
+                audios = preparar_audios(self.simulado, self.app.pastas, progresso)
+            except ErroDeAudio as erro:
+                problema = str(erro)
+            self.app.call_from_thread(self.audios_prontos, audios, problema)
+        except (RuntimeError, NoMatches, NoActiveAppError):
+            pass  # a tela ou o programa foi fechado durante a preparação
+
+    def audios_prontos(self, audios: dict | None, problema: str) -> None:
+        self.preparando = False
+        if not self.is_current:
+            return  # a pessoa voltou para a lista enquanto o áudio era gerado
+        self.query_one("#comecar", Button).disabled = False
+        if audios is None:
+            self.informar(f"A prova não começou: {problema}")
+            return
+        self.informar("")
+        self.avisar_se_nao_couber(audios)
+        self.abrir_prova(audios)
+
+    def avisar_se_nao_couber(self, audios: dict) -> None:
+        for secao in self.simulado["sections"]:
+            total = sum(
+                tempo_total(e["audio"], audios[e["id"]].duracao_seg)
+                for e in secao["exercicios"]
+                if e["id"] in audios
+            )
+            if total > duracao_seg(secao):
+                self.notify(
+                    f"Os áudios de {secao['titulo']} não cabem no tempo da seção.",
+                    severity="warning",
+                    timeout=15,
+                    markup=False,
+                )
+
+    def abrir_prova(self, audios: dict) -> None:
         try:
             prova = Prova.abrir(self.simulado, self.app.pastas, agora_utc())
         except (OSError, ValueError, KeyError, TypeError) as erro:
@@ -259,7 +334,7 @@ class TelaInstrucoes(Screen):
                 markup=False,
             )
             return
-        self.app.switch_screen(TelaProva(prova))
+        self.app.switch_screen(TelaProva(prova, audios))
 
 
 class TelaConfirmacao(ModalScreen[bool]):
@@ -291,9 +366,11 @@ class TelaProva(Screen):
         Binding("escape", "sair", "Sair"),
     ]
 
-    def __init__(self, prova: Prova):
+    def __init__(self, prova: Prova, audios: dict | None = None):
         super().__init__()
         self.prova = prova
+        self.audios = audios or {}
+        self.audicao_tocando = None  # (id do exercício, número da audição)
         self.indice = 0
         self.exercicio_na_tela = None
         self.ultimo_tique = time.monotonic()
@@ -304,6 +381,7 @@ class TelaProva(Screen):
         with Horizontal(id="topo"):
             yield texto_puro("", id="titulo-secao")
             yield Static("", id="relogio")
+        yield texto_puro("", id="faixa-audio")
         with Horizontal(id="corpo"):
             yield VerticalScroll(id="painel-texto")
             yield VerticalScroll(id="painel-questao")
@@ -373,6 +451,47 @@ class TelaProva(Screen):
                 await painel.mount(Static("", id="contador"))
                 self.mostrar_contador()
         campo.focus()
+        self.atualizar_audio()
+
+    # --- escuta ----------------------------------------------------------
+
+    def fase_atual(self) -> Fase | None:
+        """Em que ponto está o áudio do exercício na tela, se houver."""
+        exercicio = self.questoes[self.indice][0]
+        audio = self.audios.get(exercicio["id"])
+        if audio is None:
+            return None
+        passados = self.prova.segundos_do_audio(exercicio["id"], agora_utc())
+        return fase_do_audio(exercicio["audio"], audio.duracao_seg, passados)
+
+    def atualizar_audio(self) -> None:
+        """Toca o que for a hora de tocar e mostra a situação do áudio."""
+        faixa = self.query_one("#faixa-audio", Static)
+        fase = self.fase_atual()
+        faixa.display = fase is not None
+        if fase is None:
+            return
+        exercicio = self.questoes[self.indice][0]
+        total = exercicio["audio"]["audicoes"]
+        if fase.nome == "tocando":
+            faixa.update(f"Audição {fase.audicao} de {total}: tocando")
+            marca = (exercicio["id"], fase.audicao)
+            if self.audicao_tocando != marca:
+                self.audicao_tocando = marca
+                try:
+                    self.app.tocador.tocar(
+                        self.audios[exercicio["id"]].caminho, fase.segundos
+                    )
+                except ErroDeAudio as erro:
+                    self.notify(str(erro), severity="error", timeout=15, markup=False)
+        elif fase.nome == "leitura":
+            faixa.update(f"Leia as questões. O áudio começa em {formatar_tempo(fase.segundos)}")
+        elif fase.nome == "intervalo":
+            faixa.update(
+                f"Audição {fase.audicao} de {total} em {formatar_tempo(fase.segundos)}"
+            )
+        else:
+            faixa.update("Áudio encerrado. Termine as respostas e siga em frente.")
 
     def criar_campo(self, questao: dict):
         """Cria o campo de resposta. O `name` guarda o id da questão."""
@@ -459,8 +578,10 @@ class TelaProva(Screen):
         if self.ha_mudancas:
             self.salvar()
         self.mostrar_relogio()
+        self.atualizar_audio()
 
     async def trocar_de_secao(self, mensagem: str) -> None:
+        self.app.tocador.parar()
         # Uma confirmação aberta não vale mais para a seção nova.
         if isinstance(self.app.screen, TelaConfirmacao):
             self.app.pop_screen()
@@ -494,6 +615,12 @@ class TelaProva(Screen):
         novo = self.indice + passo
         if self.concluida or not 0 <= novo < len(self.questoes):
             return
+        # Sair do exercício no meio do áudio faria perder a escuta ou misturar dois.
+        if self.questoes[novo][0]["id"] != self.questoes[self.indice][0]["id"]:
+            fase = self.fase_atual()
+            if fase is not None and fase.nome != "fim":
+                self.notify("Espere o áudio terminar para mudar de exercício.")
+                return
         self.contar_tempo_da_questao()
         self.salvar()
         self.indice = novo
@@ -543,6 +670,7 @@ class TelaProva(Screen):
 
     def guardar_antes_de_sair(self) -> None:
         if not self.concluida:
+            self.app.tocador.parar()
             self.contar_tempo_da_questao()
             self.salvar()
             self.concluida = True
@@ -748,6 +876,8 @@ class Aplicativo(App):
     .botoes Button { margin: 0 1; }
     #aviso-erros { padding: 0 2; color: $warning; height: auto; }
     #situacao-correcao { padding: 1 2 0 2; color: $warning; height: auto; }
+    #situacao-audio { padding: 0 2; color: $warning; height: auto; }
+    #faixa-audio { padding: 0 2; color: $accent; text-style: bold; height: 1; display: none; }
     #topo { height: 3; padding: 1 2; background: $panel; }
     #titulo-secao { width: 1fr; }
     #relogio { width: auto; text-style: bold; }
@@ -766,9 +896,10 @@ class Aplicativo(App):
     #caixa .botoes { margin-top: 1; }
     """
 
-    def __init__(self, pastas: Pastas | None = None):
+    def __init__(self, pastas: Pastas | None = None, tocador: Tocador | None = None):
         super().__init__()
         self.pastas = pastas or Pastas()
+        self.tocador = tocador or Tocador(self.pastas)
         self.correcoes_em_curso: set[Path] = set()
 
     def correcao_terminou(

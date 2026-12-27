@@ -21,6 +21,14 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
+Para a escuta, baixe as vozes (cerca de 710 MB) para a pasta `vozes/`, que não vai para o Git:
+
+```powershell
+.\.venv\Scripts\python.exe -m piper_tts.download_voices --data-dir vozes fr_FR-siwis-medium fr_FR-upmc-medium fr_FR-gilles-medium en_GB-cori-medium en_GB-alba-medium en_GB-northern_english_male-medium en_US-john-medium es_ES-sharvard-medium es_ES-davefx-medium es_AR-daniela-high
+```
+
+O arquivo `vozes.json` diz qual voz real corresponde a `F1`, `M1` e às demais em cada idioma.
+
 Para a correção de redação e fala, crie na raiz do projeto um arquivo `.env`:
 
 ```
@@ -36,6 +44,25 @@ O `.env` não vai para o Git. No plano gratuito do Gemini, o Google pode usar o 
 .\.venv\Scripts\python.exe -m app validar     # confere os JSONs de simulados/
 .\.venv\Scripts\python.exe -m app corrigir    # refaz correções pendentes
 ```
+
+## Escuta
+
+Os áudios são gerados no próprio computador antes de a prova começar e ficam guardados em `cache_audio/`. Durante a prova, o áudio toca sozinho quando o exercício aparece, com a leitura prévia, o intervalo e o número de audições do JSON. Não há repetição extra, e o tempo da seção continua correndo.
+
+As vozes são do projeto [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0). Há quatro por idioma; `F3` e `M3` repetem `F1` e `M1`.
+
+| Voz | Origem da gravação | Licença |
+|---|---|---|
+| fr_FR siwis | [SIWIS, Universidade de Edimburgo](https://datashare.ed.ac.uk/handle/10283/2353) | CC BY 4.0 |
+| fr_FR upmc | [Jessica](https://github.com/marytts/upmc-jessica-data) e [Pierre](https://github.com/marytts/upmc-pierre-data), MaryTTS | CC BY-SA 4.0 |
+| fr_FR gilles | [CSS10, LibriVox](https://www.kaggle.com/datasets/bryanpark/french-single-speaker-speech-dataset) | CC0 |
+| en_GB cori | [Hi-Fi TTS, NVIDIA](https://www.openslr.org/109/) | CC BY 4.0 |
+| en_GB alba | [Universidade de Edimburgo](https://datashare.ed.ac.uk/handle/10283/3270) | CC BY 4.0 |
+| en_GB northern_english_male | [OpenSLR 83](http://www.openslr.org/83/) | CC BY-SA 4.0 |
+| en_US john | [LibriVox](https://librivox.org) | Domínio público |
+| es_ES sharvard | [Universidade de Edimburgo](https://datashare.ed.ac.uk/handle/10283/574) | CC BY 3.0 |
+| es_ES davefx | [OHF-Voice](https://github.com/OHF-Voice/voice-datasets) | CC0 |
+| es_AR daniela | [OpenSLR 61](https://www.openslr.org/61/) | CC BY-SA 4.0 |
 
 ## Sobre a nota
 
@@ -164,6 +191,8 @@ As seções aparecem na ordem do exame.
 ```
 
 - `voz`: `F1`, `F2`, `F3` (femininas) ou `M1`, `M2`, `M3` (masculinas). Mantenha a mesma voz para cada personagem e varie entre os exercícios.
+- `leitura_previa_seg` é o tempo antes da primeira audição; `intervalo_seg`, entre uma audição e a seguinte. Tudo isso, somado às audições, precisa caber em `duracao_min`, com sobra para responder.
+- `sotaque` é só informativo por enquanto: a voz real vem de `voz`.
 - `textos`: lista no formato `{"id": "t1", "titulo": "...", "corpo": "..."}`. Use `\n\n` para separar parágrafos.
 - A transcrição do áudio fica só em `falas`. O programa não a mostra durante a prova.
 

@@ -61,10 +61,10 @@ def test_pedido_de_encerrar_atrasado_nao_encerra_a_secao_seguinte(simulado, past
     assert prova.secao_atual["id"] == "escrita"
 
 
-def test_secao_de_escuta_e_pulada(pastas):
+def test_secao_de_fala_e_pulada(pastas):
     simulado = montar_simulado(
         [
-            secao("oral", [questao_multipla("e1")], habilidade="escuta"),
+            secao("oral", [questao_multipla("e1")], habilidade="fala"),
             secao("leitura", [questao_multipla("q1")]),
         ]
     )

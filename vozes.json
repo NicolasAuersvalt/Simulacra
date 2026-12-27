@@ -1,0 +1,26 @@
+{
+  "French": {
+    "F1": {"modelo": "fr_FR-siwis-medium"},
+    "F2": {"modelo": "fr_FR-upmc-medium", "falante": 0},
+    "F3": {"modelo": "fr_FR-siwis-medium"},
+    "M1": {"modelo": "fr_FR-gilles-medium"},
+    "M2": {"modelo": "fr_FR-upmc-medium", "falante": 1},
+    "M3": {"modelo": "fr_FR-gilles-medium"}
+  },
+  "English": {
+    "F1": {"modelo": "en_GB-cori-medium"},
+    "F2": {"modelo": "en_GB-alba-medium"},
+    "F3": {"modelo": "en_GB-cori-medium"},
+    "M1": {"modelo": "en_GB-northern_english_male-medium"},
+    "M2": {"modelo": "en_US-john-medium"},
+    "M3": {"modelo": "en_GB-northern_english_male-medium"}
+  },
+  "Spanish": {
+    "F1": {"modelo": "es_ES-sharvard-medium", "falante": 1},
+    "F2": {"modelo": "es_AR-daniela-high"},
+    "F3": {"modelo": "es_ES-sharvard-medium", "falante": 1},
+    "M1": {"modelo": "es_ES-davefx-medium"},
+    "M2": {"modelo": "es_ES-sharvard-medium", "falante": 0},
+    "M3": {"modelo": "es_ES-davefx-medium"}
+  }
+}

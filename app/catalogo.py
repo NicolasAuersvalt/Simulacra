@@ -4,8 +4,8 @@ from app.arquivos import Pastas
 from app.resultados import ids_finalizados
 from app.validador import validar_arquivo
 
-# Escuta e fala chegam nas etapas 3 e 4. Até lá, são puladas.
-HABILIDADES_SEM_SUPORTE = ("escuta", "fala")
+# A fala chega na etapa 4. Até lá, é pulada.
+HABILIDADES_SEM_SUPORTE = ("fala",)
 TIPOS_SEM_SUPORTE = ("fala_livre", "leitura_em_voz_alta")
 
 
@@ -29,7 +29,6 @@ def nao_finalizados(simulados: list[dict], pastas: Pastas) -> list[dict]:
 def questao_avaliavel(exercicio: dict, questao: dict) -> bool:
     return (
         exercicio["habilidade"] not in HABILIDADES_SEM_SUPORTE
-        and not exercicio.get("audio")
         and questao["tipo"] not in TIPOS_SEM_SUPORTE
     )
 
