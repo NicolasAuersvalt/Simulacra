@@ -19,6 +19,14 @@ NOMES_DOS_TIPOS = {
 TIPOS_DE_FALA = ("fala_livre", "leitura_em_voz_alta")
 
 
+NOMES_DAS_HABILIDADES = {
+    "leitura": "Leitura",
+    "gramatica": "Gramática",
+    "escrita": "Escrita",
+    "escuta": "Escuta",
+    "fala": "Fala",
+}
+
 PERGUNTA_AO_SAIR = (
     "Sair da prova? As respostas ficam salvas, mas o relógio continua correndo."
 )
@@ -132,7 +140,7 @@ def descrever_resultado(resultado: dict) -> str:
 
     linhas += ["", "POR HABILIDADE"]
     for nome, soma in resultado["habilidades"].items():
-        linhas.append(f"- {nome.capitalize()}: {descrever_nota(soma)}")
+        linhas.append(f"- {NOMES_DAS_HABILIDADES.get(nome, nome)}: {descrever_nota(soma)}")
 
     if resultado["tipos_de_questao"]:
         linhas += ["", "ACERTOS POR TIPO DE QUESTÃO"]

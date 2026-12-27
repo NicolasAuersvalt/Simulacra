@@ -1,6 +1,6 @@
 # Instruções do projeto
 
-Aplicativo de terminal para simulados de idiomas (inglês, espanhol e francês), de uso pessoal, no Windows. O formato dos simulados está no `README.md`, seção "Como gerar simulados com IA". **Essa seção é a fonte única do formato:** se o formato mudar, atualize o README e o validador juntos.
+Aplicativo para simulados de idiomas (inglês, espanhol e francês), de uso pessoal, no Windows. O formato dos simulados está no `README.md`, seção "Como gerar simulados com IA". **Essa seção é a fonte única do formato:** se o formato mudar, atualize o README e o validador juntos.
 
 ## Como trabalhar
 
@@ -13,7 +13,10 @@ Aplicativo de terminal para simulados de idiomas (inglês, espanhol e francês),
 
 ## Decisões tomadas
 
-- Python, tudo local, sem servidor. Interface no terminal com Textual.
+- Python, tudo local, sem servidor. Duas interfaces: janela com CustomTkinter (a principal) e terminal com Textual.
+- As regras da prova em curso ficam em `app/sessao.py`, e os textos comuns, em `app/textos.py`. As telas (`app/janela.py` e `app/interface.py`) só mostram: não repita regras nelas.
+- Na janela, só a linha de execução principal mexe na tela. O que demora roda em segundo plano e volta pela fila.
+- Defeitos vão para `erros.log`, sem a mensagem do erro, que poderia trazer respostas.
 - Navegação: aba do idioma, depois nível, depois simulados não finalizados.
 - **Sem pausa e sem modo treino.**
 - Cada simulado é um único JSON, com estrutura, tempos, textos, questões, gabarito e falas.
@@ -84,6 +87,7 @@ Conclua e teste uma etapa antes de passar à próxima.
 
 - O validador recusa soma de pontos errada, `id` repetido e resposta fora das opções.
 - Um simulado some da lista só quando há resultado com o mesmo `simulado_id`.
+- Trocar de exercício na janela não a faz se redesenhar sem parar. Teste com a janela aberta fora da tela, nunca escondida: escondida, o defeito não aparece.
 - Reabrir a prova preserva as respostas e desconta o tempo decorrido.
 - Falha da API não perde a prova.
 - Aprovação correta nos métodos `soma`, `grupos` e `media`.

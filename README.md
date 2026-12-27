@@ -1,8 +1,8 @@
 # Simulados de Idiomas
 
-Aplicativo de terminal, em Python, para fazer simulados de provas de proficiência em inglês, espanhol e francês (Cambridge, DELE, DELF e outras), com tempo e ordem próximos aos do exame real.
+Aplicativo para Windows, em Python, para fazer simulados de provas de proficiência em inglês, espanhol e francês (Cambridge, DELE, DELF e outras), com tempo e ordem próximos aos do exame real.
 
-> **Situação:** as cinco etapas do `CLAUDE.md` estão implementadas. O primeiro simulado completo é o `delf-b1-001`.
+> **Situação:** as cinco etapas do `CLAUDE.md` estão implementadas, e há uma interface gráfica. O primeiro simulado completo é o `delf-b1-001`.
 
 ## Como funciona
 
@@ -40,11 +40,33 @@ O `.env` não vai para o Git. No plano gratuito do Gemini, o Google pode usar o 
 ## Uso
 
 ```powershell
-.\.venv\Scripts\python.exe -m app             # abre o programa
+.\.venv\Scripts\python.exe -m app janela      # abre a janela do programa
+.\.venv\Scripts\python.exe -m app             # abre a versão de terminal
 .\.venv\Scripts\python.exe -m app validar     # confere os JSONs de simulados/
 .\.venv\Scripts\python.exe -m app corrigir    # refaz correções pendentes
 .\.venv\Scripts\python.exe -m app microfone   # grava 5 segundos e toca de volta
 ```
+
+### Janela
+
+Para abrir com dois cliques, sem terminal, crie uma vez o atalho **Simulacra** na Área de Trabalho. Rode na pasta do projeto:
+
+```powershell
+$atalho = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\Simulacra.lnk")
+$atalho.TargetPath = "$pwd\.venv\Scripts\pythonw.exe"
+$atalho.Arguments = "-m app janela"
+$atalho.WorkingDirectory = "$pwd"
+$atalho.Save()
+```
+
+- **A-**, **A+** e o botão de tema mudam a letra e as cores. A escolha fica em `preferencias.json`, fora do Git.
+- Nas questões objetivas, clique na alternativa ou aperte a letra dela (`V` ou `F` em verdadeiro ou falso).
+- `F7` e `F8` mudam de questão, `F9` encerra a seção e `F5` grava a fala.
+- A janela e o terminal usam as mesmas provas e resultados. Não abra a mesma prova nos dois ao mesmo tempo.
+
+### Se algo der errado
+
+O programa mostra uma mensagem e registra o defeito em `erros.log`, na pasta do projeto e fora do Git. O arquivo guarda só a hora, o tipo do erro e as linhas do código, sem respostas nem gabarito.
 
 ## Escuta
 

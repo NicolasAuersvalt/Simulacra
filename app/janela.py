@@ -581,7 +581,9 @@ class TelaProva(Tela):
         self.titulo.configure(text=sessao.titulo)
         ultima = sessao.indice == len(sessao.questoes) - 1
         self.anterior.configure(state="disabled" if sessao.indice == 0 else "normal")
-        self.proxima.configure(state="disabled" if ultima else "normal")
+        self.proxima.configure(
+            state="disabled" if ultima else "normal", fg_color=BORDA if ultima else DESTAQUE
+        )
 
         # O texto só é redesenhado ao trocar de exercício, para não perder a
         # posição da leitura entre questões do mesmo texto.
@@ -701,7 +703,9 @@ class TelaProva(Tela):
             return
         situacao = self.sessao.situacao_da_fala()
         self.gravar.configure(
-            text=situacao.botao, state="normal" if situacao.pode_apertar else "disabled"
+            text=situacao.botao,
+            state="normal" if situacao.pode_apertar else "disabled",
+            fg_color=PERIGO if situacao.pode_apertar else BORDA,
         )
         self.situacao_fala.configure(text=situacao.texto)
 
@@ -757,6 +761,7 @@ class TelaProva(Tela):
         if final is None:
             self.janela.abrir(TelaInicial)
             return
+        self.janela.esconder_aviso()  # o que ele dizia era sobre a seção anterior
         # O resultado já está gravado; só agora a API é chamada.
         self.janela.abrir(TelaResultado, *final, True)
 
@@ -977,7 +982,9 @@ class Janela(ctk.CTk):
         self.fim_do_aviso = self.after(15000 if grave else 5000, self.esconder_aviso)
 
     def esconder_aviso(self) -> None:
-        self.fim_do_aviso = None
+        if self.fim_do_aviso:
+            self.after_cancel(self.fim_do_aviso)
+            self.fim_do_aviso = None
         self.faixa_de_aviso.pack_forget()
 
     def perguntar_na_tela(self, titulo: str, pergunta: str) -> bool:
