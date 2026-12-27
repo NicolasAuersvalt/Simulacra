@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "id": "teste-b1-001",
+  "language": "French",
+  "level": "B1",
+  "exam": "Teste do programa",
+  "format": "miniatura para testar o programa; não reproduz nenhuma prova oficial",
+  "descricao": "Simulado curto para experimentar o programa (não é uma prova oficial)",
+  "avisos": [
+    "Tempos, pontos e critérios foram inventados só para testar o programa."
+  ],
+  "aprovacao": {
+    "metodo": "soma",
+    "minimo_total": 15,
+    "minimo_por_secao": 2
+  },
+  "sections": [
+    {
+      "id": "oral",
+      "titulo": "Compréhension de l'oral",
+      "duracao_min": 2,
+      "preparo_min": 0,
+      "pontuacao_maxima": 5,
+      "exercicios": [
+        {
+          "id": "oral-1",
+          "titulo": "Exercice 1",
+          "habilidade": "escuta",
+          "instrucoes": "Vous allez écouter un message deux fois. Lisez d'abord la question.",
+          "audio": {
+            "audicoes": 2,
+            "leitura_previa_seg": 10,
+            "intervalo_seg": 10,
+            "falas": [
+              {
+                "personagem": "Nadia",
+                "voz": "F1",
+                "sotaque": "fr-FR",
+                "texto": "Bonjour Paul, c'est Nadia. Le cours de poterie de ce soir est annulé, car la salle est en travaux. On se retrouve donc jeudi prochain, à la même heure."
+              }
+            ]
+          },
+          "textos": [],
+          "questoes": [
+            {
+              "id": "q1",
+              "tipo": "multipla_escolha",
+              "enunciado": "Pourquoi Nadia appelle-t-elle ?",
+              "opcoes": {
+                "A": "Pour proposer une nouvelle activité.",
+                "B": "Pour demander l'adresse de la salle.",
+                "C": "Pour annoncer un changement de date."
+              },
+              "resposta": "C",
+              "justificativa": "Ela avisa que a aula desta noite foi cancelada e passa para quinta-feira.",
+              "pontos": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leitura",
+      "titulo": "Compréhension des écrits",
+      "duracao_min": 5,
+      "preparo_min": 0,
+      "pontuacao_maxima": 10,
+      "exercicios": [
+        {
+          "id": "leitura-1",
+          "titulo": "Exercice 1",
+          "habilidade": "leitura",
+          "instrucoes": "Lisez l'article, puis répondez aux questions.",
+          "textos": [
+            {
+              "id": "t1",
+              "titulo": "Une bibliothèque pas comme les autres",
+              "corpo": "À Valmorin, on n'emprunte pas seulement des livres. Depuis le mois de mars, les habitants peuvent aussi emporter chez eux une perceuse, une machine à coudre ou une tente de camping. L'idée vient de Lucie Ferrand, une ancienne institutrice, qui avait remarqué que ses voisins achetaient des outils pour ne s'en servir qu'une seule fois.\n\nL'inscription coûte dix euros par an, et chaque objet peut être gardé pendant une semaine. En cas de retard, on ne paie pas d'amende : il faut simplement venir aider l'équipe pendant une heure.\n\nLe succès a surpris tout le monde. L'association compte déjà trois cents membres, et elle cherche maintenant un local plus grand, car les étagères sont pleines. « Les gens viennent pour une échelle et restent pour discuter », raconte Lucie en souriant."
+            }
+          ],
+          "questoes": [
+            {
+              "id": "q2",
+              "tipo": "multipla_escolha",
+              "enunciado": "Qu'est-ce qui a donné l'idée du projet à Lucie Ferrand ?",
+              "opcoes": {
+                "A": "Les demandes de ses anciens élèves.",
+                "B": "Les achats peu utiles de ses voisins.",
+                "C": "Le prix élevé des livres neufs."
+              },
+              "resposta": "B",
+              "justificativa": "Ela percebeu que os vizinhos compravam ferramentas para usá-las uma única vez.",
+              "pontos": 3
+            },
+            {
+              "id": "q3",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Les membres qui rendent un objet en retard doivent payer une somme d'argent.",
+              "resposta": false,
+              "justificativa": "Não há multa: quem atrasa ajuda a equipe durante uma hora.",
+              "pontos": 2
+            },
+            {
+              "id": "q4",
+              "tipo": "multipla_escolha",
+              "enunciado": "De quoi l'association a-t-elle besoin aujourd'hui ?",
+              "opcoes": {
+                "A": "De plus d'espace.",
+                "B": "De nouveaux membres.",
+                "C": "D'outils plus modernes."
+              },
+              "resposta": "A",
+              "justificativa": "As prateleiras estão cheias e a associação procura um local maior.",
+              "pontos": 3
+            }
+          ]
+        },
+        {
+          "id": "leitura-2",
+          "titulo": "Exercice 2",
+          "habilidade": "gramatica",
+          "instrucoes": "Complétez la phrase avec un seul mot.",
+          "textos": [],
+          "questoes": [
+            {
+              "id": "q5",
+              "tipo": "texto_curto",
+              "enunciado": "Complétez : Elle s'intéresse beaucoup ___ la photographie.",
+              "respostas_aceitas": ["à"],
+              "justificativa": "O verbo é 's'intéresser à'.",
+              "pontos": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "escrita",
+      "titulo": "Production écrite",
+      "duracao_min": 8,
+      "preparo_min": 0,
+      "pontuacao_maxima": 10,
+      "exercicios": [
+        {
+          "id": "escrita-1",
+          "titulo": "Exercice 1",
+          "habilidade": "escrita",
+          "instrucoes": "Écrivez un texte de 40 mots minimum.",
+          "textos": [],
+          "questoes": [
+            {
+              "id": "q6",
+              "tipo": "redacao",
+              "enunciado": "Un ami veut ouvrir une bibliothèque d'objets dans votre quartier. Écrivez-lui un message : donnez votre avis et proposez un objet à prêter.",
+              "min_palavras": 40,
+              "criterios": [
+                {
+                  "nome": "Tâche",
+                  "descricao": "Dá uma opinião e propõe um objeto, com o mínimo de palavras",
+                  "pontos": 5
+                },
+                {
+                  "nome": "Langue",
+                  "descricao": "Vocabulário, gramática e coesão",
+                  "pontos": 5
+                }
+              ],
+              "pontos": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Segredos e ambiente local
+.env
+.venv/
+
+# Dados pessoais e arquivos gerados
+andamento/
+resultados/
+gravacoes/
+cache_audio/
+vozes/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/

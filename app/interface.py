@@ -1,0 +1,684 @@
+"""Telas do programa, feitas com Textual."""
+
+import math
+import time
+
+from textual import on
+from textual.app import App, ComposeResult
+from textual.binding import Binding
+from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.content import Content
+from textual.screen import ModalScreen, Screen
+from textual.widgets import (
+    Button,
+    Footer,
+    Header,
+    Input,
+    OptionList,
+    RadioButton,
+    RadioSet,
+    Static,
+    TabbedContent,
+    TabPane,
+    TextArea,
+)
+from textual.widgets.option_list import Option
+
+from app.arquivos import Pastas
+from app.catalogo import (
+    carregar_simulados,
+    duracao_seg,
+    nao_finalizados,
+    questoes_avaliaveis,
+)
+from app.correcao import contar_palavras
+from app.prova import Prova, agora_utc, caminho_do_andamento
+from app.resultados import finalizar, limpar_andamentos_finalizados, listar_resultados
+
+NOMES_DOS_IDIOMAS = {"English": "Inglês", "Spanish": "Espanhol", "French": "Francês"}
+NOMES_DOS_TIPOS = {
+    "multipla_escolha": "Múltipla escolha",
+    "verdadeiro_falso": "Verdadeiro ou falso",
+    "texto_curto": "Texto curto",
+    "redacao": "Redação",
+    "fala_livre": "Fala livre",
+    "leitura_em_voz_alta": "Leitura em voz alta",
+}
+
+
+def formatar_tempo(segundos: float | None) -> str:
+    if segundos is None:
+        return "-"
+    minutos, segundos = divmod(math.ceil(segundos), 60)
+    horas, minutos = divmod(minutos, 60)
+    if horas:
+        return f"{horas}:{minutos:02d}:{segundos:02d}"
+    return f"{minutos:02d}:{segundos:02d}"
+
+
+def texto_puro(conteudo: str, **opcoes) -> Static:
+    """Texto do simulado: colchetes não podem virar formatação do Textual."""
+    return Static(conteudo, markup=False, **opcoes)
+
+
+class BotaoDeOpcao(RadioButton):
+    """RadioButton que mostra opções longas em várias linhas.
+
+    O original do Textual tem sempre uma linha de altura e corta o resto.
+    """
+
+    def __init__(self, rotulo: str, valor, marcado: bool):
+        super().__init__(Content(rotulo), value=marcado)
+        self.valor = valor
+
+    def get_content_height(self, container, viewport, width: int) -> int:
+        return self.render().get_height(self.styles, width)
+
+
+class TelaInicial(Screen):
+    """Uma aba por idioma, com os níveis, e uma aba de resultados."""
+
+    BINDINGS = [Binding("escape,q", "app.quit", "Sair")]
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with TabbedContent(id="abas"):
+            for idioma, nome in NOMES_DOS_IDIOMAS.items():
+                with TabPane(nome, id=f"aba-{idioma}"):
+                    yield Static("Escolha o nível:", classes="rotulo")
+                    yield OptionList(id=f"niveis-{idioma}", classes="niveis")
+            with TabPane("Resultados", id="aba-resultados"):
+                yield Static("Provas finalizadas:", classes="rotulo")
+                yield OptionList(id="lista-resultados")
+        yield Static("", id="aviso-erros")
+        yield Footer()
+
+    def on_screen_resume(self) -> None:
+        self.recarregar()
+
+    def recarregar(self) -> None:
+        pastas = self.app.pastas
+        simulados, com_erro = carregar_simulados(pastas)
+        disponiveis = nao_finalizados(simulados, pastas)
+
+        for idioma in NOMES_DOS_IDIOMAS:
+            niveis: dict[str, int] = {}
+            for simulado in disponiveis:
+                if simulado["language"] == idioma:
+                    niveis[simulado["level"]] = niveis.get(simulado["level"], 0) + 1
+            lista = self.query_one(f"#niveis-{idioma}", OptionList)
+            lista.clear_options()
+            for nivel, quantidade in sorted(niveis.items()):
+                lista.add_option(OpcaoComValor(f"{nivel}  ({quantidade} por fazer)", nivel))
+            if not niveis:
+                lista.add_option(Option("Nenhum simulado por fazer.", disabled=True))
+
+        lista = self.query_one("#lista-resultados", OptionList)
+        lista.clear_options()
+        resultados = listar_resultados(pastas)
+        for caminho, resultado in reversed(resultados):
+            rotulo = f"{caminho.stem.removesuffix('-results')}  {resultado['simulado_id']}"
+            lista.add_option(OpcaoComValor(rotulo, resultado))
+        if not resultados:
+            lista.add_option(Option("Nenhuma prova finalizada.", disabled=True))
+
+        aviso = ""
+        if com_erro:
+            aviso = (
+                f"{len(com_erro)} arquivo(s) de simulados/ com erro não aparecem aqui. "
+                "Para ver os detalhes, rode: python -m app validar"
+            )
+        self.query_one("#aviso-erros", Static).update(aviso)
+
+    @on(OptionList.OptionSelected, ".niveis")
+    def escolher_nivel(self, evento: OptionList.OptionSelected) -> None:
+        idioma = evento.option_list.id.removeprefix("niveis-")
+        self.app.push_screen(TelaSimulados(idioma, evento.option.valor))
+
+    @on(OptionList.OptionSelected, "#lista-resultados")
+    def escolher_resultado(self, evento: OptionList.OptionSelected) -> None:
+        self.app.push_screen(TelaResultado(evento.option.valor))
+
+
+class OpcaoComValor(Option):
+    """Item de lista que carrega o objeto que representa."""
+
+    def __init__(self, rotulo: str, valor):
+        super().__init__(Content(rotulo))
+        self.valor = valor
+
+
+class TelaSimulados(Screen):
+    """Simulados não finalizados de um idioma e nível."""
+
+    BINDINGS = [Binding("escape", "app.pop_screen", "Voltar")]
+
+    def __init__(self, idioma: str, nivel: str):
+        super().__init__()
+        self.idioma = idioma
+        self.nivel = nivel
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        titulo = f"{NOMES_DOS_IDIOMAS[self.idioma]} {self.nivel}: escolha o simulado"
+        yield texto_puro(titulo, classes="rotulo")
+        yield OptionList(id="lista-simulados")
+        yield Footer()
+
+    def on_screen_resume(self) -> None:
+        pastas = self.app.pastas
+        simulados, _ = carregar_simulados(pastas)
+        lista = self.query_one(OptionList)
+        lista.clear_options()
+        for simulado in nao_finalizados(simulados, pastas):
+            if (simulado["language"], simulado["level"]) != (self.idioma, self.nivel):
+                continue
+            rotulo = f"{simulado['exam']}  {simulado['id']}\n   {simulado['descricao']}"
+            if caminho_do_andamento(simulado["id"], pastas).exists():
+                rotulo += "\n   EM ANDAMENTO: o relógio está correndo"
+            lista.add_option(OpcaoComValor(rotulo, simulado))
+        if not lista.option_count:
+            lista.add_option(Option("Nenhum simulado por fazer.", disabled=True))
+        lista.focus()
+
+    @on(OptionList.OptionSelected)
+    def escolher(self, evento: OptionList.OptionSelected) -> None:
+        self.app.push_screen(TelaInstrucoes(evento.option.valor))
+
+
+class TelaInstrucoes(Screen):
+    """Resumo da prova antes de o relógio começar."""
+
+    BINDINGS = [Binding("escape", "app.pop_screen", "Voltar")]
+
+    def __init__(self, simulado: dict):
+        super().__init__()
+        self.simulado = simulado
+
+    def compose(self) -> ComposeResult:
+        simulado = self.simulado
+        em_andamento = caminho_do_andamento(simulado["id"], self.app.pastas).exists()
+        linhas = [f"{simulado['exam']} {simulado['level']}", simulado["descricao"], ""]
+        puladas = 0
+        for secao in simulado["sections"]:
+            total = sum(len(e["questoes"]) for e in secao["exercicios"])
+            fora = total - len(questoes_avaliaveis(secao))
+            puladas += fora
+            linha = f"- {secao['titulo']}: {formatar_tempo(duracao_seg(secao))}"
+            if fora == total:
+                linha += " (será pulada: escuta e fala ainda não estão prontas)"
+            elif fora:
+                linha += f" ({fora} questão(ões) de escuta ou fala ficarão de fora)"
+            linhas.append(linha)
+        linhas += [
+            "",
+            "Não há pausa: se você fechar o programa, o relógio continua correndo.",
+            "Seção encerrada não reabre.",
+        ]
+        if puladas:
+            linhas.append(
+                "Ao terminar, este simulado contará como finalizado, mesmo sem as "
+                "partes puladas."
+            )
+        if simulado["avisos"]:
+            linhas += ["", "Avisos sobre o formato:"]
+            linhas += [f"- {aviso}" for aviso in simulado["avisos"]]
+
+        yield Header()
+        with VerticalScroll(classes="conteudo"):
+            yield texto_puro("\n".join(linhas))
+        possivel = any(questoes_avaliaveis(s) for s in simulado["sections"])
+        with Horizontal(classes="botoes"):
+            yield Button(
+                "Continuar prova" if em_andamento else "Começar prova",
+                id="comecar",
+                variant="success",
+                disabled=not possivel,
+            )
+            yield Button("Voltar", id="voltar")
+        yield Footer()
+
+    @on(Button.Pressed, "#voltar")
+    def voltar(self) -> None:
+        self.app.pop_screen()
+
+    @on(Button.Pressed, "#comecar")
+    def comecar(self) -> None:
+        try:
+            prova = Prova.abrir(self.simulado, self.app.pastas, agora_utc())
+        except (OSError, ValueError, KeyError, TypeError) as erro:
+            arquivo = caminho_do_andamento(self.simulado["id"], self.app.pastas)
+            self.notify(
+                f"Não foi possível abrir a prova ({erro}). O arquivo {arquivo} foi mantido.",
+                severity="error",
+                timeout=15,
+                markup=False,
+            )
+            return
+        self.app.switch_screen(TelaProva(prova))
+
+
+class TelaConfirmacao(ModalScreen[bool]):
+    BINDINGS = [Binding("escape", "dismiss(False)", "Cancelar")]
+
+    def __init__(self, pergunta: str, confirmar: str):
+        super().__init__()
+        self.pergunta = pergunta
+        self.confirmar = confirmar
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="caixa"):
+            yield texto_puro(self.pergunta)
+            with Horizontal(classes="botoes"):
+                yield Button("Cancelar", id="cancelar")
+                yield Button(self.confirmar, id="confirmar", variant="warning")
+
+    def on_button_pressed(self, evento: Button.Pressed) -> None:
+        self.dismiss(evento.button.id == "confirmar")
+
+
+class TelaProva(Screen):
+    """Mostra uma questão por vez, com o texto do exercício ao lado."""
+
+    BINDINGS = [
+        Binding("f7", "mudar(-1)", "Anterior", priority=True),
+        Binding("f8", "mudar(1)", "Próxima", priority=True),
+        Binding("f9", "encerrar", "Encerrar seção", priority=True),
+        Binding("escape", "sair", "Sair"),
+    ]
+
+    def __init__(self, prova: Prova):
+        super().__init__()
+        self.prova = prova
+        self.indice = 0
+        self.exercicio_na_tela = None
+        self.ultimo_tique = time.monotonic()
+        self.ha_mudancas = False
+        self.concluida = False
+
+    def compose(self) -> ComposeResult:
+        with Horizontal(id="topo"):
+            yield texto_puro("", id="titulo-secao")
+            yield Static("", id="relogio")
+        with Horizontal(id="corpo"):
+            yield VerticalScroll(id="painel-texto")
+            yield VerticalScroll(id="painel-questao")
+        with Horizontal(classes="botoes"):
+            yield Button("Anterior", id="anterior")
+            yield Button("Próxima", id="proxima", variant="primary")
+            yield Button("Encerrar seção", id="encerrar", variant="warning")
+        yield Footer()
+
+    async def on_mount(self) -> None:
+        if self.prova.terminada:
+            self.concluir()
+            return
+        await self.mostrar_questao()
+        self.mostrar_relogio()
+        self.set_interval(1, self.tique)
+
+    # --- desenho ---------------------------------------------------------
+
+    @property
+    def questoes(self) -> list[tuple[dict, dict]]:
+        return self.prova.questoes_da_secao()
+
+    @property
+    def questao(self) -> dict:
+        return self.questoes[self.indice][1]
+
+    def mostrar_relogio(self) -> None:
+        restantes = self.prova.segundos_restantes(agora_utc())
+        relogio = self.query_one("#relogio", Static)
+        relogio.update(formatar_tempo(restantes))
+        relogio.set_class(restantes <= 60, "urgente")
+
+    async def mostrar_questao(self) -> None:
+        questoes = self.questoes
+        exercicio, questao = questoes[self.indice]
+        secao = self.prova.secao_atual
+        self.query_one("#titulo-secao", Static).update(
+            f"{secao['titulo']}  |  Questão {self.indice + 1} de {len(questoes)}"
+        )
+        self.query_one("#anterior", Button).disabled = self.indice == 0
+        self.query_one("#proxima", Button).disabled = self.indice == len(questoes) - 1
+
+        with self.app.batch_update():
+            # O texto só é redesenhado ao trocar de exercício, para não perder
+            # a posição da leitura entre questões do mesmo texto.
+            if self.exercicio_na_tela != exercicio["id"]:
+                self.exercicio_na_tela = exercicio["id"]
+                partes = [
+                    texto_puro(exercicio["titulo"], classes="titulo"),
+                    texto_puro(exercicio["instrucoes"], classes="instrucoes"),
+                ]
+                for texto in exercicio.get("textos") or []:
+                    if texto["titulo"]:
+                        partes.append(texto_puro(texto["titulo"], classes="titulo"))
+                    partes.append(texto_puro(texto["corpo"], classes="texto"))
+                painel = self.query_one("#painel-texto")
+                await painel.remove_children()
+                await painel.mount(*partes)
+                painel.scroll_home(animate=False)
+
+            painel = self.query_one("#painel-questao")
+            campo = self.criar_campo(questao)
+            await painel.remove_children()
+            await painel.mount(texto_puro(questao["enunciado"], classes="enunciado"), campo)
+            if questao["tipo"] == "redacao":
+                await painel.mount(Static("", id="contador"))
+                self.mostrar_contador()
+        campo.focus()
+
+    def criar_campo(self, questao: dict):
+        """Cria o campo de resposta. O `name` guarda o id da questão."""
+        resposta = self.prova.resposta(questao["id"])
+        nome = questao["id"]
+        if questao["tipo"] == "redacao":
+            return TextArea(resposta or "", name=nome, soft_wrap=True)
+        if questao["tipo"] == "texto_curto":
+            return Input(resposta or "", name=nome, placeholder="Digite a resposta")
+        if questao["tipo"] == "verdadeiro_falso":
+            opcoes = [(True, "Verdadeiro"), (False, "Falso")]
+        else:
+            opcoes = [(k, f"{k}. {v}") for k, v in questao["opcoes"].items()]
+        botoes = [
+            BotaoDeOpcao(rotulo, valor, marcado=resposta == valor)
+            for valor, rotulo in opcoes
+        ]
+        return RadioSet(*botoes, name=nome)
+
+    def mostrar_contador(self) -> None:
+        palavras = contar_palavras(self.prova.resposta(self.questao["id"]) or "")
+        self.query_one("#contador", Static).update(
+            f"{palavras} palavra(s), mínimo {self.questao['min_palavras']}"
+        )
+
+    # --- respostas ---------------------------------------------------------
+
+    def guardar(self, questao_id: str, valor) -> None:
+        if valor != (self.prova.resposta(questao_id) or ""):
+            if self.prova.responder(questao_id, valor, agora_utc()):
+                self.ha_mudancas = True
+
+    @on(RadioSet.Changed)
+    def marcar_opcao(self, evento: RadioSet.Changed) -> None:
+        questao_id, valor = evento.radio_set.name, evento.pressed.valor
+        if self.prova.resposta(questao_id) != valor:
+            if self.prova.responder(questao_id, valor, agora_utc()):
+                self.salvar()
+
+    @on(Input.Changed)
+    def digitar_curto(self, evento: Input.Changed) -> None:
+        self.guardar(evento.input.name, evento.value)
+
+    @on(Input.Submitted)
+    async def enviar_curto(self) -> None:
+        await self.action_mudar(1)
+
+    @on(TextArea.Changed)
+    def digitar_redacao(self, evento: TextArea.Changed) -> None:
+        self.guardar(evento.text_area.name, evento.text_area.text)
+        if self.query("#contador"):
+            self.mostrar_contador()
+
+    def salvar(self) -> None:
+        """Grava o andamento. Uma falha de disco avisa, mas não derruba a prova."""
+        try:
+            self.prova.salvar()
+            self.ha_mudancas = False
+        except OSError as erro:
+            self.notify(
+                f"Não foi possível salvar: {erro}", severity="error", markup=False
+            )
+
+    def contar_tempo_da_questao(self) -> None:
+        agora = time.monotonic()
+        if self.questoes:
+            self.prova.somar_tempo(self.questao["id"], agora - self.ultimo_tique)
+        self.ultimo_tique = agora
+
+    # --- relógio e navegação -----------------------------------------------
+
+    async def tique(self) -> None:
+        if self.concluida:
+            return
+        self.contar_tempo_da_questao()
+        try:
+            mudou = self.prova.atualizar(agora_utc())
+        except OSError as erro:
+            self.notify(f"Não foi possível salvar: {erro}", severity="error", markup=False)
+            mudou = True
+        if mudou:
+            await self.trocar_de_secao("O tempo da seção acabou.")
+            return
+        if self.ha_mudancas:
+            self.salvar()
+        self.mostrar_relogio()
+
+    async def trocar_de_secao(self, mensagem: str) -> None:
+        # Uma confirmação aberta não vale mais para a seção nova.
+        if isinstance(self.app.screen, TelaConfirmacao):
+            self.app.pop_screen()
+        if self.prova.terminada:
+            self.concluir()
+            return
+        self.notify(mensagem)
+        self.indice = 0
+        self.exercicio_na_tela = None
+        await self.mostrar_questao()
+        self.mostrar_relogio()
+
+    def concluir(self) -> None:
+        self.concluida = True
+        try:
+            _, resultado = finalizar(self.prova)
+        except OSError as erro:
+            self.notify(
+                f"Não foi possível gravar o resultado: {erro}. As respostas continuam "
+                "em andamento/. Abra o simulado de novo para tentar outra vez.",
+                severity="error",
+                timeout=15,
+                markup=False,
+            )
+            self.app.pop_screen()
+            return
+        self.app.switch_screen(TelaResultado(resultado))
+
+    async def action_mudar(self, passo: int) -> None:
+        novo = self.indice + passo
+        if self.concluida or not 0 <= novo < len(self.questoes):
+            return
+        self.contar_tempo_da_questao()
+        self.salvar()
+        self.indice = novo
+        await self.mostrar_questao()
+
+    @on(Button.Pressed, "#anterior")
+    async def ir_para_anterior(self) -> None:
+        await self.action_mudar(-1)
+
+    @on(Button.Pressed, "#proxima")
+    async def ir_para_proxima(self) -> None:
+        await self.action_mudar(1)
+
+    @on(Button.Pressed, "#encerrar")
+    def pedir_encerramento(self) -> None:
+        self.action_encerrar()
+
+    def action_encerrar(self) -> None:
+        if self.concluida or not self.is_current:
+            return
+        em_branco = sum(self.prova.resposta(q["id"]) is None for _, q in self.questoes)
+        pergunta = "Encerrar esta seção? Ela não poderá ser reaberta."
+        if em_branco:
+            pergunta += f"\n\nQuestões em branco: {em_branco}."
+
+        async def responder(confirmou: bool | None) -> None:
+            if confirmou and not self.concluida:
+                self.contar_tempo_da_questao()
+                self.prova.encerrar_secao(agora_utc())
+                await self.trocar_de_secao("Seção encerrada. A próxima já começou.")
+
+        self.app.push_screen(TelaConfirmacao(pergunta, "Encerrar seção"), responder)
+
+    def action_sair(self) -> None:
+        def responder(confirmou: bool | None) -> None:
+            if confirmou and not self.concluida:
+                self.guardar_antes_de_sair()
+                self.app.pop_screen()
+
+        self.app.push_screen(
+            TelaConfirmacao(
+                "Sair da prova? As respostas ficam salvas, mas o relógio continua correndo.",
+                "Sair",
+            ),
+            responder,
+        )
+
+    def guardar_antes_de_sair(self) -> None:
+        if not self.concluida:
+            self.contar_tempo_da_questao()
+            self.salvar()
+            self.concluida = True
+
+
+class TelaResultado(Screen):
+    BINDINGS = [Binding("escape,enter", "app.pop_screen", "Voltar")]
+
+    def __init__(self, resultado: dict):
+        super().__init__()
+        self.resultado = resultado
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll(classes="conteudo"):
+            yield texto_puro(descrever_resultado(self.resultado), id="resultado")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.query_one(VerticalScroll).focus()
+
+
+def descrever_nota(soma: dict) -> str:
+    texto = f"{soma['pontos']:g} de {soma['pontuacao_maxima']:g}"
+    if soma["pontos_pendentes"]:
+        texto += f", com {soma['pontos_pendentes']:g} à espera de correção"
+    if soma["pontos_nao_avaliados"]:
+        texto += f", com {soma['pontos_nao_avaliados']:g} não avaliados"
+    return texto
+
+
+def descrever_resposta(valor) -> str:
+    if valor is None:
+        return "em branco"
+    if isinstance(valor, bool):
+        return "Verdadeiro" if valor else "Falso"
+    if isinstance(valor, list):
+        return " / ".join(valor)
+    return str(valor)
+
+
+def descrever_resultado(resultado: dict) -> str:
+    aprovacao = resultado["aprovacao"]
+    situacoes = {
+        "aprovado": "Aprovação atingida",
+        "reprovado": "Aprovação não atingida",
+        "nao_declarada": "Aprovação não declarada",
+    }
+    linhas = [
+        f"{resultado['prova']} {resultado['nivel']}  ({resultado['simulado_id']})",
+        "",
+        f"Nota{' parcial' if resultado['nota_parcial'] else ''}: "
+        f"{descrever_nota(resultado['nota'])}",
+        situacoes[aprovacao["situacao"]]
+        + (f": {aprovacao['motivo']}" if aprovacao["motivo"] else ""),
+    ]
+    if "media_percentual" in aprovacao:
+        linhas.append(f"Média das habilidades: {aprovacao['media_percentual']:g}%")
+
+    linhas += ["", "POR SEÇÃO"]
+    for secao in resultado["secoes"].values():
+        if secao["estado"] == "pulada":
+            linhas.append(f"- {secao['titulo']}: não avaliada")
+            continue
+        linhas.append(
+            f"- {secao['titulo']}: {descrever_nota(secao)} "
+            f"(tempo {formatar_tempo(secao['tempo_usado_seg'])} "
+            f"de {formatar_tempo(secao['tempo_disponivel_seg'])})"
+        )
+
+    linhas += ["", "POR HABILIDADE"]
+    for nome, soma in resultado["habilidades"].items():
+        linhas.append(f"- {nome.capitalize()}: {descrever_nota(soma)}")
+
+    if resultado["tipos_de_questao"]:
+        linhas += ["", "ACERTOS POR TIPO DE QUESTÃO"]
+        for tipo, dados in resultado["tipos_de_questao"].items():
+            linhas.append(
+                f"- {NOMES_DOS_TIPOS[tipo]}: {dados['acertos']} de {dados['questoes']} "
+                f"({dados['percentual']:g}%)"
+            )
+
+    linhas += ["", "QUESTÕES"]
+    for questao in resultado["questoes"]:
+        tempo = formatar_tempo(questao["tempo_seg"])
+        inicio = f"- {questao['id']} ({NOMES_DOS_TIPOS[questao['tipo']]}, tempo {tempo}): "
+        if questao["situacao"] == "nao_avaliada":
+            linhas.append(inicio + "não avaliada")
+        elif questao["tipo"] == "redacao":
+            estado = "à espera de correção" if questao["situacao"] == "pendente" else (
+                f"{questao['pontos']:g} de {questao['pontuacao_maxima']:g}"
+            )
+            linhas.append(inicio + f"{questao['palavras']} palavra(s), {estado}")
+        elif questao["acertou"]:
+            linhas.append(inicio + f"certa ({descrever_resposta(questao['resposta'])})")
+        else:
+            linhas.append(
+                inicio + f"errada. Sua resposta: {descrever_resposta(questao['resposta'])}. "
+                f"Correta: {descrever_resposta(questao['resposta_correta'])}"
+            )
+    return "\n".join(linhas)
+
+
+class Aplicativo(App):
+    TITLE = "Simulados de idiomas"
+    ENABLE_COMMAND_PALETTE = False
+    BINDINGS = [Binding("ctrl+q", "quit", "Fechar", priority=True)]
+    CSS = """
+    .rotulo { padding: 1 2; text-style: bold; }
+    .conteudo { padding: 1 2; height: 1fr; }
+    .botoes { height: auto; align-horizontal: center; }
+    .botoes Button { margin: 0 1; }
+    #aviso-erros { padding: 0 2; color: $warning; height: auto; }
+    #topo { height: 3; padding: 1 2; background: $panel; }
+    #titulo-secao { width: 1fr; }
+    #relogio { width: auto; text-style: bold; }
+    #relogio.urgente { color: $error; }
+    #corpo { height: 1fr; }
+    #painel-texto { width: 1fr; padding: 1 2; border-right: solid $panel; }
+    #painel-questao { width: 1fr; padding: 1 2; }
+    .titulo { text-style: bold; margin-bottom: 1; }
+    .instrucoes { text-style: italic; margin-bottom: 1; }
+    .texto, .enunciado { margin-bottom: 1; }
+    RadioSet { width: 100%; }
+    RadioSet > BotaoDeOpcao { width: 100%; height: auto; text-wrap: wrap; text-overflow: fold; }
+    TextArea { height: 1fr; min-height: 8; }
+    TelaConfirmacao { align: center middle; }
+    #caixa { width: 60; height: auto; padding: 1 2; border: thick $warning; background: $surface; }
+    #caixa .botoes { margin-top: 1; }
+    """
+
+    def __init__(self, pastas: Pastas | None = None):
+        super().__init__()
+        self.pastas = pastas or Pastas()
+
+    def on_mount(self) -> None:
+        limpar_andamentos_finalizados(self.pastas)
+        self.push_screen(TelaInicial())
+
+    async def action_quit(self) -> None:
+        for tela in self.screen_stack:
+            if isinstance(tela, TelaProva):
+                tela.guardar_antes_de_sair()
+        self.exit()
