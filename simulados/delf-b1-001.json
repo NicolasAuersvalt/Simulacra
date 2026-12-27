@@ -1,0 +1,1179 @@
+{
+  "schema_version": 1,
+  "id": "delf-b1-001",
+  "language": "French",
+  "level": "B1",
+  "exam": "DELF",
+  "format": "DELF B1 tout public, modelo do exemplo 1 da France Éducation international (compreensão com questões fechadas)",
+  "descricao": "Simulado 001: vida cotidiana, vizinhança, tecnologia e lazer",
+  "avisos": [
+    "Formato, tempos, pontos por exercício e critérios conferidos em dezembro de 2026 nos exemplos e grades publicados pela France Éducation international. Pessoas, lugares e dados dos textos são fictícios.",
+    "Na prova real, os pontos de redação e fala seguem níveis fixos. Aqui, a IA dá uma nota aproximada, e os critérios de língua da fala foram divididos entre as respostas, por decisão deste simulado.",
+    "Na prova real, você sorteia dois temas para as partes 2 e 3 da fala e escolhe um. Aqui há um tema para cada parte.",
+    "Na prova real, o examinador reage ao que você diz. Aqui, as falas dele são fixas.",
+    "Os 10 minutos de preparo valem só para a parte 3 da fala. Para treinar como na prova, vá direto a ela durante o preparo e não leia o tema da parte 2 antes da hora."
+  ],
+  "aprovacao": {
+    "metodo": "soma",
+    "minimo_total": 50,
+    "minimo_por_secao": 5
+  },
+  "sections": [
+    {
+      "id": "oral",
+      "titulo": "Compréhension de l'oral",
+      "duracao_min": 25,
+      "preparo_min": 0,
+      "pontuacao_maxima": 25,
+      "exercicios": [
+        {
+          "id": "oral-1",
+          "titulo": "Exercice 1",
+          "habilidade": "escuta",
+          "instrucoes": "Vous écoutez une conversation. Lisez les questions. Écoutez le document puis répondez. Il y a deux écoutes.",
+          "audio": {
+            "audicoes": 2,
+            "leitura_previa_seg": 60,
+            "intervalo_seg": 10,
+            "falas": [
+              {
+                "personagem": "Sonia",
+                "voz": "F2",
+                "sotaque": "fr-FR",
+                "texto": "Salut Karim ! Ça fait longtemps ! Alors, tu pars cet été ?"
+              },
+              {
+                "personagem": "Karim",
+                "voz": "M2",
+                "sotaque": "fr-FR",
+                "texto": "Oui, et cette année, je change tout. D'habitude, je vais chez ma sœur, au bord de la mer, mais là, je vais suivre la Loire à vélo, d'Orléans jusqu'à Nantes."
+              },
+              {
+                "personagem": "Sonia",
+                "voz": "F2",
+                "sotaque": "fr-FR",
+                "texto": "À vélo ? Toi ? Mais tu prends la voiture même pour acheter du pain !"
+              },
+              {
+                "personagem": "Karim",
+                "voz": "M2",
+                "sotaque": "fr-FR",
+                "texto": "Justement ! Mon médecin m'a dit que je passais trop de temps assis. Alors, j'ai acheté un vélo d'occasion en mars, et depuis, je roule tous les dimanches. Et tu sais quoi ? J'adore ça !"
+              },
+              {
+                "personagem": "Sonia",
+                "voz": "F2",
+                "sotaque": "fr-FR",
+                "texto": "Et tu pars tout seul ?"
+              },
+              {
+                "personagem": "Karim",
+                "voz": "M2",
+                "sotaque": "fr-FR",
+                "texto": "Au début, je devais partir avec mon frère, mais il vient de changer de travail et il n'a pas encore de vacances. Alors, je pars avec deux collègues du bureau."
+              },
+              {
+                "personagem": "Sonia",
+                "voz": "F2",
+                "sotaque": "fr-FR",
+                "texto": "Et pour dormir, vous avez réservé des hôtels ?"
+              },
+              {
+                "personagem": "Karim",
+                "voz": "M2",
+                "sotaque": "fr-FR",
+                "texto": "Non, en juillet, c'est trop cher. On dormira sous la tente, dans des campings. J'avoue que c'est ce qui m'inquiète le plus : le moindre bruit me réveille !"
+              },
+              {
+                "personagem": "Sonia",
+                "voz": "F2",
+                "sotaque": "fr-FR",
+                "texto": "Je te comprends. Moi, j'ai fait ce voyage il y a deux ans. Le plus difficile, ce n'était pas la distance, c'était la chaleur. Un conseil : partez très tôt le matin et arrêtez-vous à midi."
+              },
+              {
+                "personagem": "Karim",
+                "voz": "M2",
+                "sotaque": "fr-FR",
+                "texto": "Bonne idée ! Dis, tu n'aurais pas des sacs à accrocher au vélo ? Les miens sont trop petits."
+              },
+              {
+                "personagem": "Sonia",
+                "voz": "F2",
+                "sotaque": "fr-FR",
+                "texto": "Si, j'en ai deux, et ils ne me servent plus. Passe les chercher chez moi samedi, et je te montrerai mes photos !"
+              }
+            ]
+          },
+          "textos": [],
+          "questoes": [
+            {
+              "id": "q1",
+              "tipo": "multipla_escolha",
+              "enunciado": "Cet été, Karim va...",
+              "opcoes": {
+                "A": "rendre visite à sa sœur.",
+                "B": "voyager le long d'un fleuve.",
+                "C": "s'installer dans une autre ville."
+              },
+              "resposta": "B",
+              "justificativa": "Ele vai seguir o rio Loire de bicicleta.",
+              "pontos": 1
+            },
+            {
+              "id": "q2",
+              "tipo": "multipla_escolha",
+              "enunciado": "Karim a commencé à faire du vélo parce qu'il...",
+              "opcoes": {
+                "A": "voulait dépenser moins d'argent.",
+                "B": "n'avait plus de voiture.",
+                "C": "devait bouger davantage."
+              },
+              "resposta": "C",
+              "justificativa": "O médico disse que ele passava tempo demais sentado.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q3",
+              "tipo": "multipla_escolha",
+              "enunciado": "Le frère de Karim ne participe pas au voyage parce qu'il...",
+              "opcoes": {
+                "A": "n'a pas de congés.",
+                "B": "n'aime pas le vélo.",
+                "C": "part avec des collègues."
+              },
+              "resposta": "A",
+              "justificativa": "Ele acaba de mudar de emprego e ainda não tem férias.",
+              "pontos": 1
+            },
+            {
+              "id": "q4",
+              "tipo": "multipla_escolha",
+              "enunciado": "Qu'est-ce qui inquiète le plus Karim ?",
+              "opcoes": {
+                "A": "Le prix du voyage.",
+                "B": "La distance à parcourir.",
+                "C": "La qualité de son sommeil."
+              },
+              "resposta": "C",
+              "justificativa": "Qualquer barulho o acorda, e ele vai dormir em barraca.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q5",
+              "tipo": "multipla_escolha",
+              "enunciado": "Sonia conseille à Karim de...",
+              "opcoes": {
+                "A": "rouler le matin.",
+                "B": "faire moins de kilomètres.",
+                "C": "partir à une autre saison."
+              },
+              "resposta": "A",
+              "justificativa": "Ela recomenda sair bem cedo e parar ao meio-dia, por causa do calor.",
+              "pontos": 1
+            },
+            {
+              "id": "q6",
+              "tipo": "multipla_escolha",
+              "enunciado": "Samedi, Sonia va...",
+              "opcoes": {
+                "A": "partir avec Karim.",
+                "B": "donner du matériel à Karim.",
+                "C": "acheter des sacs pour Karim."
+              },
+              "resposta": "B",
+              "justificativa": "Ela tem duas bolsas que não usa mais e diz para ele buscá-las.",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "id": "oral-2",
+          "titulo": "Exercice 2",
+          "habilidade": "escuta",
+          "instrucoes": "Vous écoutez la radio. Lisez les questions. Écoutez le document puis répondez. Il y a deux écoutes.",
+          "audio": {
+            "audicoes": 2,
+            "leitura_previa_seg": 60,
+            "intervalo_seg": 10,
+            "falas": [
+              {
+                "personagem": "Journaliste",
+                "voz": "M1",
+                "sotaque": "fr-FR",
+                "texto": "Bonjour à tous. Aujourd'hui, je reçois Nadège Rivoire. Elle a ouvert à Angers La Boîte à prêts, un lieu où l'on emprunte des objets comme on emprunte des livres. Nadège, comment avez-vous eu cette idée ?"
+              },
+              {
+                "personagem": "Nadège",
+                "voz": "F1",
+                "sotaque": "fr-FR",
+                "texto": "Bonjour. Un jour, j'ai voulu installer une étagère. J'avais besoin d'une perceuse, alors j'en ai acheté une. Je l'ai utilisée dix minutes, puis elle est restée trois ans dans un placard. Je me suis dit que c'était absurde, et que mes voisins avaient sûrement la même chez eux !"
+              },
+              {
+                "personagem": "Journaliste",
+                "voz": "M1",
+                "sotaque": "fr-FR",
+                "texto": "Qu'est-ce qu'on trouve chez vous ?"
+              },
+              {
+                "personagem": "Nadège",
+                "voz": "F1",
+                "sotaque": "fr-FR",
+                "texto": "Au départ, seulement des outils, parce que je pensais que c'était ce que les gens cherchaient. Mais les habitants nous ont vite demandé autre chose. Aujourd'hui, ce qu'on prête le plus, c'est le matériel de fête : de grandes tables, des assiettes, des décorations. On a aussi des tentes et des machines à coudre."
+              },
+              {
+                "personagem": "Journaliste",
+                "voz": "M1",
+                "sotaque": "fr-FR",
+                "texto": "Et combien ça coûte ?"
+              },
+              {
+                "personagem": "Nadège",
+                "voz": "F1",
+                "sotaque": "fr-FR",
+                "texto": "On paie vingt-cinq euros par an, et ensuite, on emprunte ce qu'on veut, pour une semaine maximum. Si on rend l'objet en retard, il n'y a pas d'amende, mais on doit donner une heure de son temps pour nous aider à ranger ou à nettoyer."
+              },
+              {
+                "personagem": "Journaliste",
+                "voz": "M1",
+                "sotaque": "fr-FR",
+                "texto": "Les objets reviennent-ils en bon état ?"
+              },
+              {
+                "personagem": "Nadège",
+                "voz": "F1",
+                "sotaque": "fr-FR",
+                "texto": "Presque toujours ! On me disait que les gens allaient tout casser. En réalité, ils font plus attention que si c'était à eux. Mais ce qui me touche le plus, c'est que les gens restent discuter. Certains habitaient la même rue depuis dix ans et ne s'étaient jamais parlé."
+              },
+              {
+                "personagem": "Journaliste",
+                "voz": "M1",
+                "sotaque": "fr-FR",
+                "texto": "Quels sont vos projets ?"
+              },
+              {
+                "personagem": "Nadège",
+                "voz": "F1",
+                "sotaque": "fr-FR",
+                "texto": "Notre local est devenu trop petit, mais nous n'allons pas déménager. Nous allons acheter une camionnette pour aller, deux fois par mois, dans les villages autour d'Angers, où ce type de service n'existe pas. Et si vos auditeurs veulent nous aider, nous ne cherchons pas d'argent, mais des personnes qui savent réparer les appareils électriques !"
+              }
+            ]
+          },
+          "textos": [],
+          "questoes": [
+            {
+              "id": "q7",
+              "tipo": "multipla_escolha",
+              "enunciado": "Nadège a eu l'idée de ce lieu après...",
+              "opcoes": {
+                "A": "un déménagement difficile.",
+                "B": "un achat peu utile.",
+                "C": "une discussion avec ses voisins."
+              },
+              "resposta": "B",
+              "justificativa": "Ela comprou uma furadeira que usou por dez minutos.",
+              "pontos": 1
+            },
+            {
+              "id": "q8",
+              "tipo": "multipla_escolha",
+              "enunciado": "Au début, La Boîte à prêts proposait uniquement...",
+              "opcoes": {
+                "A": "du matériel de bricolage.",
+                "B": "du matériel de camping.",
+                "C": "du matériel de fête."
+              },
+              "resposta": "A",
+              "justificativa": "No começo havia só ferramentas.",
+              "pontos": 1
+            },
+            {
+              "id": "q9",
+              "tipo": "multipla_escolha",
+              "enunciado": "Aujourd'hui, les objets les plus empruntés servent à...",
+              "opcoes": {
+                "A": "fabriquer des vêtements.",
+                "B": "partir en vacances.",
+                "C": "recevoir des invités."
+              },
+              "resposta": "C",
+              "justificativa": "O mais emprestado é o material de festa.",
+              "pontos": 1
+            },
+            {
+              "id": "q10",
+              "tipo": "multipla_escolha",
+              "enunciado": "Quand on rend un objet en retard, il faut...",
+              "opcoes": {
+                "A": "payer une petite somme.",
+                "B": "attendre avant un nouvel emprunt.",
+                "C": "participer au travail de l'équipe."
+              },
+              "resposta": "C",
+              "justificativa": "Não há multa, mas é preciso doar uma hora de ajuda.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q11",
+              "tipo": "multipla_escolha",
+              "enunciado": "Selon Nadège, les personnes qui empruntent des objets...",
+              "opcoes": {
+                "A": "sont soigneuses.",
+                "B": "oublient souvent de les rendre.",
+                "C": "préfèrent finalement les acheter."
+              },
+              "resposta": "A",
+              "justificativa": "Têm mais cuidado do que se os objetos fossem delas.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q12",
+              "tipo": "multipla_escolha",
+              "enunciado": "Qu'est-ce qui fait particulièrement plaisir à Nadège ?",
+              "opcoes": {
+                "A": "L'argent économisé par les familles.",
+                "B": "Les rencontres entre les habitants.",
+                "C": "Le nombre d'objets disponibles."
+              },
+              "resposta": "B",
+              "justificativa": "O que mais a toca é que as pessoas ficam para conversar.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q13",
+              "tipo": "multipla_escolha",
+              "enunciado": "Nadège souhaite bientôt...",
+              "opcoes": {
+                "A": "trouver un local plus grand.",
+                "B": "demander une aide financière.",
+                "C": "se déplacer hors de la ville."
+              },
+              "resposta": "C",
+              "justificativa": "Vai comprar uma caminhonete para atender os vilarejos.",
+              "pontos": 1.5
+            }
+          ]
+        },
+        {
+          "id": "oral-3",
+          "titulo": "Exercice 3",
+          "habilidade": "escuta",
+          "instrucoes": "Vous écoutez la radio. Lisez les questions. Écoutez le document puis répondez. Il y a deux écoutes.",
+          "audio": {
+            "audicoes": 2,
+            "leitura_previa_seg": 60,
+            "intervalo_seg": 10,
+            "falas": [
+              {
+                "personagem": "Journaliste",
+                "voz": "F2",
+                "sotaque": "fr-FR",
+                "texto": "Aujourd'hui, nous parlons des personnes qui ne savent pas nager. Didier Maunoir est maître-nageur à Limoges, et il donne des cours réservés aux adultes."
+              },
+              {
+                "personagem": "Didier",
+                "voz": "M2",
+                "sotaque": "fr-FR",
+                "texto": "Bonjour. Pendant vingt ans, j'ai appris à nager à des enfants. Et chaque semaine, au bord de la piscine, je voyais des parents assis, tout habillés. Un jour, une mère m'a dit à voix basse : j'aimerais bien être à la place de ma fille. Ça m'a beaucoup touché, et j'ai ouvert un premier cours pour adultes. J'attendais cinq personnes, il en est venu trente !"
+              },
+              {
+                "personagem": "Didier",
+                "voz": "M2",
+                "sotaque": "fr-FR",
+                "texto": "Les gens croient souvent que nos élèves ont eu un accident dans leur enfance. C'est parfois vrai, mais la plupart n'ont simplement jamais eu l'occasion d'apprendre, parce qu'il n'y avait pas de piscine près de chez eux. Ce qu'ils ressentent surtout, c'est de la honte. Devant leurs amis, ils inventent des excuses : ils disent qu'ils sont fatigués ou que l'eau est trop froide. C'est pourquoi nos cours ont lieu le soir, quand la piscine est fermée au public. Personne ne les regarde, et ça change tout."
+              },
+              {
+                "personagem": "Didier",
+                "voz": "M2",
+                "sotaque": "fr-FR",
+                "texto": "Pendant les trois premières séances, on ne nage pas du tout. On marche dans l'eau, on respire, on met la tête sous l'eau, on joue même au ballon. Il faut d'abord se sentir bien. Ensuite, les progrès sont rapides : en général, après quatre mois, mes élèves traversent la piscine."
+              },
+              {
+                "personagem": "Didier",
+                "voz": "M2",
+                "sotaque": "fr-FR",
+                "texto": "Ma plus grande fierté, c'est Odette. À soixante-douze ans, elle a nagé dans la mer pour la première fois, avec ses petits-enfants. Elle m'a envoyé une carte postale, et je l'ai accrochée dans mon bureau !"
+              },
+              {
+                "personagem": "Didier",
+                "voz": "M2",
+                "sotaque": "fr-FR",
+                "texto": "Les cours commencent en septembre, et ils sont gratuits pour les personnes sans emploi. Mais attention, on ne s'inscrit pas sur internet. Je tiens à rencontrer chaque personne avant de l'inscrire, pour connaître son histoire et ses peurs."
+              }
+            ]
+          },
+          "textos": [],
+          "questoes": [
+            {
+              "id": "q14",
+              "tipo": "multipla_escolha",
+              "enunciado": "Didier a créé son cours pour adultes après...",
+              "opcoes": {
+                "A": "avoir entendu le souhait d'une mère.",
+                "B": "avoir assisté à un accident.",
+                "C": "avoir reçu une demande de la ville."
+              },
+              "resposta": "A",
+              "justificativa": "Uma mãe disse que gostaria de estar no lugar da filha.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q15",
+              "tipo": "multipla_escolha",
+              "enunciado": "Au premier cours, le nombre de participants a été...",
+              "opcoes": {
+                "A": "assez faible.",
+                "B": "conforme à ses prévisions.",
+                "C": "plus élevé que prévu."
+              },
+              "resposta": "C",
+              "justificativa": "Ele esperava cinco pessoas e vieram trinta.",
+              "pontos": 1
+            },
+            {
+              "id": "q16",
+              "tipo": "multipla_escolha",
+              "enunciado": "La plupart des élèves de Didier ne savent pas nager parce qu'ils...",
+              "opcoes": {
+                "A": "ont eu un accident dans leur enfance.",
+                "B": "n'ont pas pu apprendre plus tôt.",
+                "C": "trouvent l'eau trop froide."
+              },
+              "resposta": "B",
+              "justificativa": "Não havia piscina perto de casa. Acidente é só às vezes.",
+              "pontos": 1
+            },
+            {
+              "id": "q17",
+              "tipo": "multipla_escolha",
+              "enunciado": "Les cours ont lieu le soir pour que les élèves...",
+              "opcoes": {
+                "A": "soient à l'abri des regards.",
+                "B": "puissent venir après le travail.",
+                "C": "paient un prix plus bas."
+              },
+              "resposta": "A",
+              "justificativa": "A piscina está fechada ao público e ninguém os observa.",
+              "pontos": 1
+            },
+            {
+              "id": "q18",
+              "tipo": "multipla_escolha",
+              "enunciado": "Pendant les premières séances, les élèves...",
+              "opcoes": {
+                "A": "traversent la piscine.",
+                "B": "observent d'autres nageurs.",
+                "C": "s'habituent à l'eau."
+              },
+              "resposta": "C",
+              "justificativa": "Andam, respiram e brincam na água, sem nadar.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q19",
+              "tipo": "multipla_escolha",
+              "enunciado": "Didier est particulièrement fier d'Odette parce qu'elle...",
+              "opcoes": {
+                "A": "a gagné une compétition.",
+                "B": "s'est baignée avec sa famille.",
+                "C": "a appris à nager à ses petits-enfants."
+              },
+              "resposta": "B",
+              "justificativa": "Ela nadou no mar com os netos pela primeira vez.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q20",
+              "tipo": "multipla_escolha",
+              "enunciado": "Pour s'inscrire, il faut...",
+              "opcoes": {
+                "A": "remplir un formulaire en ligne.",
+                "B": "avoir un entretien avec Didier.",
+                "C": "être à la recherche d'un emploi."
+              },
+              "resposta": "B",
+              "justificativa": "Ele faz questão de encontrar cada pessoa antes.",
+              "pontos": 1.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leitura",
+      "titulo": "Compréhension des écrits",
+      "duracao_min": 45,
+      "preparo_min": 0,
+      "pontuacao_maxima": 25,
+      "exercicios": [
+        {
+          "id": "leitura-1",
+          "titulo": "Exercice 1",
+          "habilidade": "leitura",
+          "instrucoes": "Vous voulez passer un week-end en France avec vos parents. Vous cherchez un hébergement qui correspond à vos critères :\n- vous n'avez pas de voiture ;\n- vous venez avec votre chien ;\n- vos parents veulent faire des activités dans la nature sur place ;\n- le petit déjeuner doit être compris dans le prix.\nVous comparez ces annonces. Pour chaque annonce, choisissez « Verdadeiro » si elle correspond au critère ou « Falso » si elle n'y correspond pas.",
+          "textos": [
+            {
+              "id": "annonce-1",
+              "titulo": "Le Moulin des Ormes",
+              "corpo": "Au bord d'une petite rivière, cet ancien moulin propose cinq chambres décorées avec goût. La gare est à dix minutes à pied par un chemin facile. Sur place, vous pourrez louer une barque ou suivre le sentier qui part du jardin et traverse la forêt. Le dîner, préparé avec les légumes du potager, est inclus dans le prix de la chambre ; pour le petit déjeuner, il faut compter huit euros de plus par personne. Des canards vivent en liberté autour du moulin : nous ne pouvons donc pas recevoir vos compagnons à quatre pattes."
+            },
+            {
+              "id": "annonce-2",
+              "titulo": "La Villa Clémence",
+              "corpo": "En plein centre de la vieille ville, à deux pas de la gare et du tramway, la Villa Clémence est idéale pour découvrir les musées et les monuments. Les chambres donnent sur une rue commerçante animée. Chaque matin, un buffet généreux, avec du pain frais et des confitures maison, est offert à tous nos clients. Votre chien est le bienvenu : un panier est même prévu pour lui. L'hôtel n'a pas de jardin et, pour une promenade dans la campagne, il faudra prendre un bus pendant une demi-heure."
+            },
+            {
+              "id": "annonce-3",
+              "titulo": "Les Cabanes du Grand Pré",
+              "corpo": "Dormez dans une cabane en bois au milieu de douze hectares de prairies ! Ici, pas de télévision, mais des balades à poney, la cueillette des champignons avec un guide et l'observation des étoiles. Chiens et chats peuvent séjourner avec vous sans supplément. Chaque matin, un panier avec des boissons chaudes et des brioches est déposé devant votre porte ; il est compris dans le tarif. Comme aucun bus ne passe dans la vallée et que les taxis refusent le chemin de terre, il est indispensable de venir avec son propre véhicule."
+            },
+            {
+              "id": "annonce-4",
+              "titulo": "La Ferme de Kerlann",
+              "corpo": "Nathalie et Yves vous accueillent dans leur ferme, à cinq cents mètres de l'océan. Ils viennent vous chercher gratuitement à l'arrivée du train. Sur place, vous pouvez aider à nourrir les chèvres, vous promener sur les chemins de la propriété ou apprendre à reconnaître les oiseaux. Les chambres sont simples mais confortables. Une cuisine est à votre disposition pour préparer tous vos repas, y compris celui du matin, car la ferme ne sert rien à manger. Les chèvres ont peur des chiens : merci de venir sans le vôtre."
+            }
+          ],
+          "questoes": [
+            {
+              "id": "q21",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Le Moulin des Ormes : accessible sans voiture.",
+              "resposta": true,
+              "justificativa": "A estação fica a dez minutos a pé.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q22",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Le Moulin des Ormes : chien accepté.",
+              "resposta": false,
+              "justificativa": "Não recebem animais, por causa dos patos.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q23",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Le Moulin des Ormes : activités dans la nature sur place.",
+              "resposta": true,
+              "justificativa": "Há barco e trilha na floresta.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q24",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Le Moulin des Ormes : petit déjeuner compris dans le prix.",
+              "resposta": false,
+              "justificativa": "O café custa oito euros a mais.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q25",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "La Villa Clémence : accessible sans voiture.",
+              "resposta": true,
+              "justificativa": "Fica ao lado da estação e do bonde.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q26",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "La Villa Clémence : chien accepté.",
+              "resposta": true,
+              "justificativa": "O cachorro é bem-vindo.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q27",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "La Villa Clémence : activités dans la nature sur place.",
+              "resposta": false,
+              "justificativa": "Não há jardim; o campo fica a meia hora de ônibus.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q28",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "La Villa Clémence : petit déjeuner compris dans le prix.",
+              "resposta": true,
+              "justificativa": "O bufê da manhã é oferecido.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q29",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Les Cabanes du Grand Pré : accessible sans voiture.",
+              "resposta": false,
+              "justificativa": "É indispensável ir com veículo próprio.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q30",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Les Cabanes du Grand Pré : chien accepté.",
+              "resposta": true,
+              "justificativa": "Cães e gatos podem ficar.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q31",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Les Cabanes du Grand Pré : activités dans la nature sur place.",
+              "resposta": true,
+              "justificativa": "Há pônei, cogumelos e observação de estrelas.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q32",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Les Cabanes du Grand Pré : petit déjeuner compris dans le prix.",
+              "resposta": true,
+              "justificativa": "A cesta da manhã está incluída.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q33",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "La Ferme de Kerlann : accessible sans voiture.",
+              "resposta": true,
+              "justificativa": "Os donos buscam os hóspedes no trem.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q34",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "La Ferme de Kerlann : chien accepté.",
+              "resposta": false,
+              "justificativa": "Pedem para ir sem o cachorro.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q35",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "La Ferme de Kerlann : activités dans la nature sur place.",
+              "resposta": true,
+              "justificativa": "Há trilhas, cabras e pássaros.",
+              "pontos": 0.5
+            },
+            {
+              "id": "q36",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "La Ferme de Kerlann : petit déjeuner compris dans le prix.",
+              "resposta": false,
+              "justificativa": "A fazenda não serve refeições.",
+              "pontos": 0.5
+            }
+          ]
+        },
+        {
+          "id": "leitura-2",
+          "titulo": "Exercice 2",
+          "habilidade": "leitura",
+          "instrucoes": "Vous lisez cet article sur Internet. Répondez aux questions.",
+          "textos": [
+            {
+              "id": "article-1",
+              "titulo": "Quand le village éteint ses lumières",
+              "corpo": "À Valmerle, une commune de trois mille habitants, les rues sont plongées dans le noir de vingt-trois heures à cinq heures du matin. La mairie a pris cette décision il y a deux ans. « Au départ, nous voulions simplement réduire la facture d'électricité, qui avait doublé en peu de temps, reconnaît la maire, Hélène Castaing. C'est plus tard que nous avons découvert les autres avantages. »\n\nL'un de ces avantages, c'est le retour des animaux nocturnes. Thomas Berger, professeur de biologie au collège, compte les chauves-souris avec ses élèves. « La première année, nous en avons vu une quinzaine ; cette année, plus de soixante. Mes élèves, qui pensaient que ces animaux étaient dangereux, sont devenus leurs meilleurs défenseurs. Ils ont même fabriqué des abris, qu'ils ont installés dans les arbres du parc. »\n\nPourtant, tout le monde n'était pas enthousiaste. Beaucoup d'habitants craignaient une augmentation des vols. Or, selon la gendarmerie, leur nombre n'a pas changé. Pour Samira Haddad, infirmière, le problème est différent : « Je rentre de l'hôpital vers minuit. Je n'ai pas peur d'être attaquée, mais je ne vois pas où je mets les pieds et je suis déjà tombée deux fois. J'ai demandé qu'on laisse une lampe sur trois allumée, mais on m'a répondu que c'était techniquement impossible. » En attendant, la mairie distribue gratuitement des lampes de poche.\n\nLe village attire désormais des curieux. Un samedi par mois, un club d'astronomie organise une soirée d'observation du ciel, et l'unique hôtel de la commune est complet ces jours-là. Hélène Castaing ne veut cependant pas imposer son choix pour toujours : « Les habitants voteront au printemps. S'ils préfèrent rallumer les rues, nous le ferons. Mais j'espère qu'ils auront pris goût aux étoiles. »"
+            }
+          ],
+          "questoes": [
+            {
+              "id": "q37",
+              "tipo": "multipla_escolha",
+              "enunciado": "À l'origine, la mairie a éteint les lumières pour...",
+              "opcoes": {
+                "A": "protéger les animaux.",
+                "B": "faire des économies.",
+                "C": "attirer des touristes."
+              },
+              "resposta": "B",
+              "justificativa": "A prefeita queria reduzir a conta de luz.",
+              "pontos": 1
+            },
+            {
+              "id": "q38",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Depuis cette décision, on voit davantage de chauves-souris à Valmerle.",
+              "resposta": true,
+              "justificativa": "Passaram de cerca de quinze para mais de sessenta.",
+              "pontos": 1
+            },
+            {
+              "id": "q39",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Au début, les élèves de Thomas Berger avaient une bonne image des chauves-souris.",
+              "resposta": false,
+              "justificativa": "Eles achavam que eram perigosas.",
+              "pontos": 1
+            },
+            {
+              "id": "q40",
+              "tipo": "multipla_escolha",
+              "enunciado": "D'après la gendarmerie, les vols...",
+              "opcoes": {
+                "A": "sont aussi nombreux qu'avant.",
+                "B": "sont moins nombreux qu'avant.",
+                "C": "sont plus nombreux qu'avant."
+              },
+              "resposta": "A",
+              "justificativa": "O número não mudou.",
+              "pontos": 1
+            },
+            {
+              "id": "q41",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "La mairie a accepté la proposition de Samira Haddad.",
+              "resposta": false,
+              "justificativa": "Responderam que era tecnicamente impossível.",
+              "pontos": 1
+            },
+            {
+              "id": "q42",
+              "tipo": "multipla_escolha",
+              "enunciado": "Selon Samira Haddad, l'absence de lumière...",
+              "opcoes": {
+                "A": "favorise les agressions.",
+                "B": "rallonge son trajet.",
+                "C": "rend la marche dangereuse."
+              },
+              "resposta": "C",
+              "justificativa": "Ela não vê onde pisa e já caiu duas vezes.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q43",
+              "tipo": "multipla_escolha",
+              "enunciado": "À l'avenir, Hélène Castaing...",
+              "opcoes": {
+                "A": "éteindra les rues plus longtemps.",
+                "B": "respectera l'avis de la population.",
+                "C": "rallumera les rues au printemps."
+              },
+              "resposta": "B",
+              "justificativa": "Haverá votação, e ela cumprirá o resultado.",
+              "pontos": 1.5
+            }
+          ]
+        },
+        {
+          "id": "leitura-3",
+          "titulo": "Exercice 3",
+          "habilidade": "leitura",
+          "instrucoes": "Vous lisez cet article dans un magazine. Répondez aux questions.",
+          "textos": [
+            {
+              "id": "article-2",
+              "titulo": "Mon téléphone ne sait que téléphoner",
+              "corpo": "Ils ont entre vingt et cinquante ans et ont fait un choix étonnant : remplacer leur smartphone par un téléphone à touches, sans internet ni applications. « Il y a cinq ans, je vendais surtout ces appareils à des personnes âgées, raconte Bruno Lemaître, vendeur à Dijon. Maintenant, la majorité de mes clients sont des étudiants. Ils ne cherchent pas à économiser de l'argent, ils veulent récupérer du temps. »\n\nC'est le cas de Manon, vingt-trois ans. « Je regardais mon écran cinq heures par jour et je ne finissais plus un seul livre. J'avais essayé de supprimer certaines applications, mais je les réinstallais toujours au bout de quelques jours. » Depuis huit mois, elle utilise un téléphone simple. Les premières semaines ont été pénibles : elle s'ennuyait dans le bus et s'est perdue plusieurs fois en ville. Aujourd'hui, elle a retrouvé le plaisir de lire et elle demande son chemin aux passants. « C'est fou, les gens sont ravis d'aider ! »\n\nCe choix complique aussi les relations. Les amis de Manon organisent leurs sorties dans un groupe de discussion qu'elle ne peut plus lire. « J'ai raté deux anniversaires, regrette-t-elle. Maintenant, ma meilleure amie m'appelle pour me prévenir. » Adrien, quarante et un ans, a rencontré une autre difficulté : sa banque exige une application pour valider les paiements. Après trois mois, il a dû reprendre son smartphone, mais il le laisse dans un tiroir et ne le sort que pour cet usage.\n\nPour la psychologue Claire Vasseur, ces expériences sont intéressantes, mais il ne faut pas en faire un modèle. « L'appareil n'est pas le seul responsable. Si on ne se demande pas pourquoi on le regarde sans cesse, par ennui, par fatigue ou par solitude, on remplacera cette habitude par une autre. » Elle conseille de commencer par des gestes simples : ne pas emporter son téléphone dans la chambre et choisir un moment de la journée sans écran."
+            }
+          ],
+          "questoes": [
+            {
+              "id": "q44",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Aujourd'hui, Bruno Lemaître vend ces téléphones principalement à des personnes âgées.",
+              "resposta": false,
+              "justificativa": "Hoje a maioria dos clientes é de estudantes.",
+              "pontos": 1
+            },
+            {
+              "id": "q45",
+              "tipo": "multipla_escolha",
+              "enunciado": "D'après Bruno Lemaître, ses clients choisissent ces téléphones pour...",
+              "opcoes": {
+                "A": "dépenser moins d'argent.",
+                "B": "profiter davantage de leur temps.",
+                "C": "protéger leur vie privée."
+              },
+              "resposta": "B",
+              "justificativa": "Querem recuperar tempo, não economizar.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q46",
+              "tipo": "multipla_escolha",
+              "enunciado": "Avant de changer de téléphone, Manon avait...",
+              "opcoes": {
+                "A": "essayé sans succès de limiter les applications.",
+                "B": "demandé des conseils à ses amis.",
+                "C": "déjà utilisé un téléphone simple."
+              },
+              "resposta": "A",
+              "justificativa": "Apagava aplicativos e sempre os reinstalava.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q47",
+              "tipo": "multipla_escolha",
+              "enunciado": "À cause de son nouveau téléphone, Manon...",
+              "opcoes": {
+                "A": "lit moins qu'avant.",
+                "B": "s'est disputée avec une amie.",
+                "C": "a manqué des événements."
+              },
+              "resposta": "C",
+              "justificativa": "Perdeu dois aniversários.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q48",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Adrien a complètement arrêté d'utiliser son smartphone.",
+              "resposta": false,
+              "justificativa": "Ainda o usa para validar pagamentos.",
+              "pontos": 1
+            },
+            {
+              "id": "q49",
+              "tipo": "multipla_escolha",
+              "enunciado": "Selon Claire Vasseur, il est surtout important de...",
+              "opcoes": {
+                "A": "comprendre les raisons de ses habitudes.",
+                "B": "suivre l'exemple de Manon et d'Adrien.",
+                "C": "choisir un appareil plus simple."
+              },
+              "resposta": "A",
+              "justificativa": "É preciso se perguntar por que se olha o aparelho.",
+              "pontos": 1.5
+            },
+            {
+              "id": "q50",
+              "tipo": "verdadeiro_falso",
+              "enunciado": "Claire Vasseur recommande de dormir sans téléphone près de soi.",
+              "resposta": true,
+              "justificativa": "Aconselha a não levar o telefone para o quarto.",
+              "pontos": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "escrita",
+      "titulo": "Production écrite",
+      "duracao_min": 45,
+      "preparo_min": 0,
+      "pontuacao_maxima": 25,
+      "exercicios": [
+        {
+          "id": "escrita-1",
+          "titulo": "Exercice",
+          "habilidade": "escrita",
+          "instrucoes": "Écrivez un texte de 160 mots minimum.",
+          "textos": [
+            {
+              "id": "appel",
+              "titulo": "Appel aux lecteurs",
+              "corpo": "Le magazine « Vivre ensemble » prépare un numéro spécial sur les relations entre voisins. Dans certains immeubles, tout le monde se connaît et s'entraide ; dans d'autres, on se dit à peine bonjour. Et vous, qu'en pensez-vous ? Est-il important de bien connaître ses voisins ? Envoyez-nous votre texte !"
+            }
+          ],
+          "questoes": [
+            {
+              "id": "q51",
+              "tipo": "redacao",
+              "enunciado": "Vous écrivez un article pour ce magazine. Vous donnez votre opinion sur les relations entre voisins et vous l'illustrez avec des exemples tirés de votre expérience.\n\n160 mots minimum.",
+              "min_palavras": 160,
+              "criterios": [
+                {
+                  "nome": "Réalisation de la tâche",
+                  "descricao": "Escreve um artigo que responde à proposta, dá a opinião e a justifica com exemplos concretos. Fora do tema: no máximo 3. Sem o tipo de texto pedido: no máximo 1. Com 79 palavras ou menos, a nota é 0 em todos os critérios. Níveis oficiais: 0 (não respondeu ou insuficiente), 1 (abaixo do B1), 3 (B1) ou 5 (B1+). Use só esses valores.",
+                  "pontos": 5
+                },
+                {
+                  "nome": "Cohérence et cohésion",
+                  "descricao": "Texto contínuo e organizado, com conectores adequados e pontuação que ajuda a leitura. Sem o tipo de texto pedido: no máximo 1. Com 79 palavras ou menos, a nota é 0 em todos os critérios. Níveis oficiais: 0 (não respondeu ou insuficiente), 1 (abaixo do B1), 3 (B1) ou 5 (B1+). Use só esses valores.",
+                  "pontos": 5
+                },
+                {
+                  "nome": "Adéquation sociolinguistique",
+                  "descricao": "Registro adaptado ao leitor de uma revista e à situação. Com 79 palavras ou menos, a nota é 0 em todos os critérios. Níveis oficiais: 0 (não respondeu ou insuficiente), 1 (abaixo do B1), 3 (B1) ou 5 (B1+). Use só esses valores.",
+                  "pontos": 5
+                },
+                {
+                  "nome": "Lexique",
+                  "descricao": "Vocabulário suficiente e correto para o tema, com perífrases se preciso, e ortografia compreensível. Fora do tema: no máximo 3. Com 79 palavras ou menos, a nota é 0 em todos os critérios. Níveis oficiais: 0 (não respondeu ou insuficiente), 1 (abaixo do B1), 3 (B1) ou 5 (B1+). Use só esses valores.",
+                  "pontos": 5
+                },
+                {
+                  "nome": "Morphosyntaxe",
+                  "descricao": "Domínio das estruturas simples e controle razoável das complexas mais comuns. Com 79 palavras ou menos, a nota é 0 em todos os critérios. Níveis oficiais: 0 (não respondeu ou insuficiente), 1 (abaixo do B1), 3 (B1) ou 5 (B1+). Use só esses valores.",
+                  "pontos": 5
+                }
+              ],
+              "pontos": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fala",
+      "titulo": "Production orale",
+      "duracao_min": 15,
+      "preparo_min": 10,
+      "pontuacao_maxima": 25,
+      "exercicios": [
+        {
+          "id": "fala-1",
+          "titulo": "Partie 1 : entretien dirigé",
+          "habilidade": "fala",
+          "instrucoes": "2 à 3 minutes, sans préparation. Vous parlez de vous, de vos activités, de votre passé et de vos projets.",
+          "textos": [],
+          "questoes": [
+            {
+              "id": "q52",
+              "tipo": "fala_livre",
+              "enunciado": "Répondez à l'examinatrice.",
+              "falas_examinador": [
+                {
+                  "personagem": "Examinatrice",
+                  "voz": "F1",
+                  "sotaque": "fr-FR",
+                  "texto": "Bonjour ! Pour commencer, pouvez-vous vous présenter ? Parlez-moi de vous, de votre famille et de ce que vous faites dans la vie."
+                }
+              ],
+              "duracao_max_seg": 90,
+              "criterios": [
+                {
+                  "nome": "Réalisation de la tâche : entretien dirigé",
+                  "descricao": "Apresenta-se e fala de experiências, atividades e projetos com clareza e detalhes, interagindo com o examinador. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (2).",
+                  "pontos": 2
+                },
+                {
+                  "nome": "Lexique",
+                  "descricao": "Vocabulário suficiente para o tema, mesmo com repetições, lacunas ou perífrases. Parcela de um critério oficial de 5 pontos: abaixo do B1, cerca de 1/5 do máximo; B1, cerca de 60%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                },
+                {
+                  "nome": "Morphosyntaxe",
+                  "descricao": "Correção suficiente nas estruturas simples e nas complexas mais frequentes. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                },
+                {
+                  "nome": "Maîtrise du système phonologique",
+                  "descricao": "Pronúncia, entonação e acentuação compreensíveis, avaliadas pela gravação. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                }
+              ],
+              "pontos": 3.5
+            },
+            {
+              "id": "q53",
+              "tipo": "fala_livre",
+              "enunciado": "Continuez l'entretien.",
+              "falas_examinador": [
+                {
+                  "personagem": "Examinatrice",
+                  "voz": "F1",
+                  "sotaque": "fr-FR",
+                  "texto": "Merci. Racontez-moi maintenant un bon souvenir de ces dernières années. Et quels sont vos projets pour l'avenir ?"
+                }
+              ],
+              "duracao_max_seg": 90,
+              "criterios": [
+                {
+                  "nome": "Réalisation de la tâche : entretien dirigé",
+                  "descricao": "Apresenta-se e fala de experiências, atividades e projetos com clareza e detalhes, interagindo com o examinador. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (2).",
+                  "pontos": 2
+                },
+                {
+                  "nome": "Lexique",
+                  "descricao": "Vocabulário suficiente para o tema, mesmo com repetições, lacunas ou perífrases. Parcela de um critério oficial de 5 pontos: abaixo do B1, cerca de 1/5 do máximo; B1, cerca de 60%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                },
+                {
+                  "nome": "Morphosyntaxe",
+                  "descricao": "Correção suficiente nas estruturas simples e nas complexas mais frequentes. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                },
+                {
+                  "nome": "Maîtrise du système phonologique",
+                  "descricao": "Pronúncia, entonação e acentuação compreensíveis, avaliadas pela gravação. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                }
+              ],
+              "pontos": 3.5
+            }
+          ]
+        },
+        {
+          "id": "fala-2",
+          "titulo": "Partie 2 : exercice en interaction",
+          "habilidade": "fala",
+          "instrucoes": "3 à 4 minutes, sans préparation. L'examinateur joue le rôle du voisin.",
+          "textos": [
+            {
+              "id": "sujet-2",
+              "titulo": "Sujet",
+              "corpo": "Vous habitez en France. Votre voisin du dessus apprend la trompette et joue tous les soirs après vingt-deux heures. Vous commencez le travail très tôt et vous n'arrivez plus à dormir. Vous allez le voir pour lui expliquer le problème et trouver une solution avec lui."
+            }
+          ],
+          "questoes": [
+            {
+              "id": "q54",
+              "tipo": "fala_livre",
+              "enunciado": "Votre voisin ouvre la porte. Commencez la conversation.",
+              "falas_examinador": [
+                {
+                  "personagem": "Voisin",
+                  "voz": "M2",
+                  "sotaque": "fr-FR",
+                  "texto": "Bonsoir ! Ah, vous habitez l'appartement du dessous, c'est ça ? Qu'est-ce qui se passe ?"
+                }
+              ],
+              "duracao_max_seg": 90,
+              "criterios": [
+                {
+                  "nome": "Réalisation de la tâche : exercice en interaction",
+                  "descricao": "Enfrenta a situação imprevista, explica o problema, reage ao interlocutor e busca uma solução, com registro adequado. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (2).",
+                  "pontos": 2
+                },
+                {
+                  "nome": "Lexique",
+                  "descricao": "Vocabulário suficiente para o tema, mesmo com repetições, lacunas ou perífrases. Parcela de um critério oficial de 5 pontos: abaixo do B1, cerca de 1/5 do máximo; B1, cerca de 60%; B1+, o máximo (0.75).",
+                  "pontos": 0.75
+                },
+                {
+                  "nome": "Morphosyntaxe",
+                  "descricao": "Correção suficiente nas estruturas simples e nas complexas mais frequentes. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                },
+                {
+                  "nome": "Maîtrise du système phonologique",
+                  "descricao": "Pronúncia, entonação e acentuação compreensíveis, avaliadas pela gravação. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                }
+              ],
+              "pontos": 3.75
+            },
+            {
+              "id": "q55",
+              "tipo": "fala_livre",
+              "enunciado": "Écoutez la réaction de votre voisin et continuez la conversation.",
+              "falas_examinador": [
+                {
+                  "personagem": "Voisin",
+                  "voz": "M2",
+                  "sotaque": "fr-FR",
+                  "texto": "Ah, je suis désolé, je ne savais pas. Mais je rentre tard du travail, et j'ai un concert très important dans un mois. Je ne peux pas arrêter de jouer ! Qu'est-ce que vous me proposez ?"
+                }
+              ],
+              "duracao_max_seg": 90,
+              "criterios": [
+                {
+                  "nome": "Réalisation de la tâche : exercice en interaction",
+                  "descricao": "Enfrenta a situação imprevista, explica o problema, reage ao interlocutor e busca uma solução, com registro adequado. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (2).",
+                  "pontos": 2
+                },
+                {
+                  "nome": "Lexique",
+                  "descricao": "Vocabulário suficiente para o tema, mesmo com repetições, lacunas ou perífrases. Parcela de um critério oficial de 5 pontos: abaixo do B1, cerca de 1/5 do máximo; B1, cerca de 60%; B1+, o máximo (0.75).",
+                  "pontos": 0.75
+                },
+                {
+                  "nome": "Morphosyntaxe",
+                  "descricao": "Correção suficiente nas estruturas simples e nas complexas mais frequentes. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                },
+                {
+                  "nome": "Maîtrise du système phonologique",
+                  "descricao": "Pronúncia, entonação e acentuação compreensíveis, avaliadas pela gravação. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                }
+              ],
+              "pontos": 3.75
+            }
+          ]
+        },
+        {
+          "id": "fala-3",
+          "titulo": "Partie 3 : expression d'un point de vue",
+          "habilidade": "fala",
+          "instrucoes": "5 à 7 minutes. Vous avez 10 minutes pour préparer cette partie. Dégagez le thème du document, puis présentez votre opinion dans un exposé de 3 minutes environ.",
+          "textos": [
+            {
+              "id": "sujet-3",
+              "titulo": "Des enfants trop occupés ?",
+              "corpo": "Lundi, piano ; mardi, judo ; mercredi, anglais et natation... Dans certaines familles, l'agenda des enfants ressemble à celui d'un directeur d'entreprise. Beaucoup de parents pensent que ces activités développent la confiance et préparent l'avenir. Mais des enseignants remarquent que des élèves arrivent fatigués en classe et ne savent plus jouer seuls. Certains spécialistes affirment même qu'il est bon de s'ennuyer, parce que l'ennui rend créatif. Faut-il remplir le temps libre des enfants ou leur apprendre à ne rien faire ?"
+            }
+          ],
+          "questoes": [
+            {
+              "id": "q56",
+              "tipo": "fala_livre",
+              "enunciado": "Présentez le thème du document et donnez votre opinion (3 minutes environ).",
+              "falas_examinador": [
+                {
+                  "personagem": "Examinatrice",
+                  "voz": "F1",
+                  "sotaque": "fr-FR",
+                  "texto": "Nous passons à la troisième partie. Présentez le thème du document et donnez-moi votre opinion. Je vous écoute."
+                }
+              ],
+              "duracao_max_seg": 210,
+              "criterios": [
+                {
+                  "nome": "Réalisation de la tâche : expression d'un point de vue",
+                  "descricao": "Apresenta o tema do documento e desenvolve a própria opinião com razões e exemplos. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (3).",
+                  "pontos": 3
+                },
+                {
+                  "nome": "Lexique",
+                  "descricao": "Vocabulário suficiente para o tema, mesmo com repetições, lacunas ou perífrases. Parcela de um critério oficial de 5 pontos: abaixo do B1, cerca de 1/5 do máximo; B1, cerca de 60%; B1+, o máximo (2).",
+                  "pontos": 2
+                },
+                {
+                  "nome": "Morphosyntaxe",
+                  "descricao": "Correção suficiente nas estruturas simples e nas complexas mais frequentes. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (1.5).",
+                  "pontos": 1.5
+                },
+                {
+                  "nome": "Maîtrise du système phonologique",
+                  "descricao": "Pronúncia, entonação e acentuação compreensíveis, avaliadas pela gravação. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (1.5).",
+                  "pontos": 1.5
+                }
+              ],
+              "pontos": 8.0
+            },
+            {
+              "id": "q57",
+              "tipo": "fala_livre",
+              "enunciado": "Répondez aux questions de l'examinatrice.",
+              "falas_examinador": [
+                {
+                  "personagem": "Examinatrice",
+                  "voz": "F1",
+                  "sotaque": "fr-FR",
+                  "texto": "Merci. Et vous, quand vous étiez enfant, comment occupiez-vous votre temps libre ? À votre avis, qui doit choisir les activités : les parents ou l'enfant ?"
+                }
+              ],
+              "duracao_max_seg": 120,
+              "criterios": [
+                {
+                  "nome": "Réalisation de la tâche : expression d'un point de vue",
+                  "descricao": "Apresenta o tema do documento e desenvolve a própria opinião com razões e exemplos. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (1).",
+                  "pontos": 1
+                },
+                {
+                  "nome": "Lexique",
+                  "descricao": "Vocabulário suficiente para o tema, mesmo com repetições, lacunas ou perífrases. Parcela de um critério oficial de 5 pontos: abaixo do B1, cerca de 1/5 do máximo; B1, cerca de 60%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                },
+                {
+                  "nome": "Morphosyntaxe",
+                  "descricao": "Correção suficiente nas estruturas simples e nas complexas mais frequentes. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                },
+                {
+                  "nome": "Maîtrise du système phonologique",
+                  "descricao": "Pronúncia, entonação e acentuação compreensíveis, avaliadas pela gravação. Parcela de um critério oficial de 4 pontos: abaixo do B1, cerca de 1/4 do máximo; B1, cerca de 62%; B1+, o máximo (0.5).",
+                  "pontos": 0.5
+                }
+              ],
+              "pontos": 2.5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

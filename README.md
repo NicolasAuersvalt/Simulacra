@@ -2,7 +2,7 @@
 
 Aplicativo de terminal, em Python, para fazer simulados de provas de proficiência em inglês, espanhol e francês (Cambridge, DELE, DELF e outras), com tempo e ordem próximos aos do exame real.
 
-> **Situação:** em desenvolvimento. Os comandos abaixo são os previstos e passam a funcionar conforme as etapas descritas no `CLAUDE.md`.
+> **Situação:** as cinco etapas do `CLAUDE.md` estão implementadas. O primeiro simulado completo é o `delf-b1-001`.
 
 ## Como funciona
 
