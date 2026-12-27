@@ -330,6 +330,19 @@ def corrigir_resultado(
     return resultado, problemas
 
 
+def corrigir_com_mensagem(
+    caminho: Path, pastas: Pastas, configuracao: Configuracao
+) -> tuple[dict | None, str]:
+    """Para as telas: nunca falha, devolve (resultado ou None, problema ou "")."""
+    try:
+        resultado, problemas = corrigir_resultado(caminho, pastas, configuracao)
+        return resultado, "; ".join(problemas)
+    except ErroGemini as erro:
+        return None, str(erro)
+    except Exception as erro:  # um defeito aqui não pode travar a tela
+        return None, f"erro inesperado ({type(erro).__name__})"
+
+
 def comando_corrigir(pastas: Pastas) -> int:
     """Refaz todas as correções pendentes. Devolve 1 se alguma continuar pendente."""
     pendentes = [

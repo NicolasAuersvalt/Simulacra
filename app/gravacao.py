@@ -69,24 +69,28 @@ class Gravador:
         self.pedacos = []
 
 
-def comando_microfone(pastas: Pastas) -> int:
+def testar_microfone(pastas: Pastas, informar) -> bool:
     """Grava 5 segundos e toca de volta. Nada é enviado nem guardado."""
     caminho = pastas.gravacoes / "teste-do-microfone.wav"
-    gravador = Gravador()
+    gravador, tocador = Gravador(), Tocador(pastas)
     try:
         gravador.iniciar()
-        print("Fale alguma coisa. Gravando por 5 segundos...")
+        informar("Fale alguma coisa. Gravando por 5 segundos...")
         time.sleep(5)
         duracao = gravador.parar(caminho)
-        print("Agora ouça a sua gravação.")
-        Tocador(pastas).tocar(caminho)
+        informar("Agora ouça a sua gravação.")
+        tocador.tocar(caminho)
         time.sleep(duracao + 0.5)
-        print("Se você se ouviu bem, o microfone está pronto.")
-        return 0
+        informar("Se você se ouviu bem, o microfone está pronto.")
+        return True
     except ErroDeAudio as erro:
-        print(f"O teste falhou: {erro}")
-        return 1
+        informar(f"O teste falhou: {erro}")
+        return False
     finally:
         gravador.cancelar()
-        Tocador(pastas).parar()
+        tocador.parar()
         caminho.unlink(missing_ok=True)
+
+
+def comando_microfone(pastas: Pastas) -> int:
+    return 0 if testar_microfone(pastas, print) else 1

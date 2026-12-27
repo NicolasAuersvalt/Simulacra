@@ -1,4 +1,4 @@
-"""Ponto de entrada: python -m app [validar | corrigir | microfone]"""
+"""Ponto de entrada: python -m app [janela | validar | corrigir | microfone]"""
 
 import argparse
 import sys
@@ -28,20 +28,44 @@ def comando_validar(pastas: Pastas) -> int:
     return 1 if com_erro else 0
 
 
+def abrir_janela(pastas: Pastas) -> int:
+    """Pelo atalho não há terminal: qualquer erro precisa virar uma mensagem."""
+    try:
+        from app.janela import abrir
+
+        abrir(pastas)
+        return 0
+    except Exception as erro:
+        import ctypes
+
+        from app.registro import registrar
+
+        registrar(pastas, erro)
+
+        mensagem = (
+            f"O programa parou.\n\n{type(erro).__name__}: {erro}\n\n"
+            "Os detalhes estão em erros.log, na pasta do projeto."
+        )
+        ctypes.windll.user32.MessageBoxW(None, mensagem, "Simulacra", 0x10)
+        return 1
+
+
 def main() -> int:
     leitor = argparse.ArgumentParser(prog="python -m app", description="Simulados de idiomas")
     leitor.add_argument(
         "comando",
         nargs="?",
-        choices=["validar", "corrigir", "microfone"],
-        help="validar: confere os simulados; corrigir: refaz correções pendentes; "
-        "microfone: testa a gravação. Sem comando, abre o programa.",
+        choices=["janela", "validar", "corrigir", "microfone"],
+        help="janela: abre a interface gráfica; validar: confere os simulados; corrigir: refaz correções pendentes; "
+        "microfone: testa a gravação. Sem comando, abre no terminal.",
     )
     comando = leitor.parse_args().comando
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
 
     pastas = Pastas()
+    if comando == "janela":
+        return abrir_janela(pastas)
     if comando == "validar":
         return comando_validar(pastas)
     if comando == "corrigir":

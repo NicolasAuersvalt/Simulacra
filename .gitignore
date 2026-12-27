@@ -13,3 +13,5 @@ vozes/
 __pycache__/
 *.pyc
 .pytest_cache/
+preferencias.json
+erros.log

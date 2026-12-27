@@ -1,3 +1,4 @@
 textual>=8.2,<9
 piper-tts>=1.9,<2
 sounddevice>=0.5,<1
+customtkinter>=6,<7
