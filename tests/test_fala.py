@@ -151,7 +151,7 @@ async def test_gravacao_na_tela(com_fala, pedidos, monkeypatch):  # noqa: F811
         # Durante o preparo não grava.
         assert "Preparo" in situacao() and tela.query_one("#gravar", Button).disabled
         await piloto.press("f5")
-        assert tela.etapa_da_fala is None and tocador.tocados == []
+        assert tela.sessao.etapa_da_fala is None and tocador.tocados == []
 
         # O examinador fala primeiro; a gravação começa sozinha.
         relogio["seg"] = 61
@@ -201,7 +201,7 @@ async def test_limite_da_fala_e_fechar_no_meio(com_fala, pedidos, monkeypatch): 
         momento[0] = 61
         await piloto.press("f5")
         await esperar(piloto, lambda: gravador.gravando)
-        tela.inicio_da_gravacao -= 60
+        tela.sessao.inicio_da_gravacao -= 60
         await tela.tique()
         assert not gravador.gravando  # chegou a duracao_max_seg
         await piloto.press("f8", "f5")
