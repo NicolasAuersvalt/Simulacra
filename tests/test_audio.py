@@ -163,6 +163,14 @@ def test_reabrir_nao_reinicia_o_audio(com_escuta):
     assert Prova.abrir(simulado, pastas, depois).segundos_do_audio("oral-1", depois) == 45
 
 
+def prova_pronta(piloto):
+    """A tela da prova abriu e terminou de ser montada (o relógio é o último passo)."""
+    tela = piloto.app.screen
+    if not isinstance(tela, TelaProva) or not tela.query("#relogio"):
+        return False
+    return str(tela.query_one("#relogio", Static).render()) != ""
+
+
 async def esperar(piloto, condicao):
     for _ in range(200):
         await piloto.pause(0.02)
@@ -182,7 +190,7 @@ async def test_prova_com_escuta(com_escuta, pedidos, monkeypatch):
     tocador = TocadorFalso()
     async with Aplicativo(pastas, tocador).run_test(size=(110, 35)) as piloto:
         await abrir_prova(piloto)
-        await esperar(piloto, lambda: isinstance(piloto.app.screen, TelaProva))
+        await esperar(piloto, lambda: prova_pronta(piloto))
         tela = piloto.app.screen
         faixa = tela.query_one("#faixa-audio", Static)
         assert faixa.display and "Leia as questões" in str(faixa.render())
@@ -212,7 +220,7 @@ async def test_prova_com_escuta(com_escuta, pedidos, monkeypatch):
     tocador = TocadorFalso()
     async with Aplicativo(pastas, tocador).run_test(size=(110, 35)) as piloto:
         await abrir_prova(piloto)
-        await esperar(piloto, lambda: isinstance(piloto.app.screen, TelaProva))
+        await esperar(piloto, lambda: prova_pronta(piloto))
         tela = piloto.app.screen
         assert len(tocador.tocados) == 1 and tocador.tocados[0][1] == 3
         atraso["seg"] = 100
@@ -260,7 +268,7 @@ async def test_erro_ao_tocar_avisa_e_a_prova_segue(com_escuta, pedidos, monkeypa
     tocador = Mudo()
     async with Aplicativo(pastas, tocador).run_test(size=(110, 35)) as piloto:
         await abrir_prova(piloto)
-        await esperar(piloto, lambda: isinstance(piloto.app.screen, TelaProva))
+        await esperar(piloto, lambda: prova_pronta(piloto))
         await piloto.app.screen.tique()
         assert len(tocador.tocados) == 1  # não insiste a cada segundo
         assert piloto.app.screen.prova.secao_atual["id"] == "oral"

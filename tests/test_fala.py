@@ -16,12 +16,12 @@ from app.audio import ErroDeAudio
 from app.correcao import comparar_leitura
 from app.correcao_ia import comando_corrigir
 from app.gravacao import TAXA, Gravador
-from app.interface import Aplicativo, TelaProva, TelaResultado
+from app.interface import Aplicativo, TelaResultado
 from app.prova import Prova, caminho_do_andamento
 from app.resultados import finalizar
 from app.validador import validar_simulado
 from tests.conftest import INICIO, montar_simulado, secao
-from tests.test_audio import VOZES, TocadorFalso, esperar, pedidos  # noqa: F401
+from tests.test_audio import VOZES, TocadorFalso, esperar, pedidos, prova_pronta  # noqa: F401
 from tests.test_correcao_ia import CHAVE, api, avaliacao, resposta_da_api  # noqa: F401
 from tests.test_interface import abrir_prova
 
@@ -142,7 +142,7 @@ async def test_gravacao_na_tela(com_fala, pedidos, monkeypatch):  # noqa: F811
     tocador, gravador = TocadorFalso(), GravadorFalso()
     async with Aplicativo(pastas, tocador, gravador).run_test(size=(110, 40)) as piloto:
         await abrir_prova(piloto)
-        await esperar(piloto, lambda: isinstance(piloto.app.screen, TelaProva))
+        await esperar(piloto, lambda: prova_pronta(piloto))
         tela = piloto.app.screen
 
         def situacao():
@@ -196,7 +196,7 @@ async def test_limite_da_fala_e_fechar_no_meio(com_fala, pedidos, monkeypatch): 
     gravador = GravadorFalso()
     async with Aplicativo(pastas, TocadorFalso(), gravador).run_test(size=(110, 40)) as piloto:
         await abrir_prova(piloto)
-        await esperar(piloto, lambda: isinstance(piloto.app.screen, TelaProva))
+        await esperar(piloto, lambda: prova_pronta(piloto))
         tela = piloto.app.screen
         momento[0] = 61
         await piloto.press("f5")
@@ -218,7 +218,7 @@ async def test_microfone_mudo_permite_tentar_de_novo(com_fala, pedidos, monkeypa
     gravador = GravadorFalso(erro="o microfone não captou som")
     async with Aplicativo(pastas, TocadorFalso(), gravador).run_test(size=(110, 40)) as piloto:
         await abrir_prova(piloto)
-        await esperar(piloto, lambda: isinstance(piloto.app.screen, TelaProva))
+        await esperar(piloto, lambda: prova_pronta(piloto))
         momento[0] = 61
         await piloto.press("f8", "f5", "f5")
         await piloto.pause()
